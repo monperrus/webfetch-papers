@@ -233,6 +233,21 @@ The following platforms were contacted about AI-agent accessibility:
 - `BLOCKED` and `ERROR` are both failures from a user point of view; the distinction matters because `BLOCKED` usually implies deliberate infrastructure friction rather than incidental parsing/runtime failure.
 - **Google Scholar is readable.** A `WebFetch` call to `https://scholar.google.com/scholar?q=test` returned live search results (article titles, result counts, filter UI) without hitting a CAPTCHA or block page. This is notable because Scholar aggressively rate-limits scrapers; the Claude web-fetch surface apparently bypasses that friction, at least for low-volume queries.
 
+## Skill For Coding Agents
+
+[`skills/read-scientific-papers/`](skills/read-scientific-papers/SKILL.md) is an agent skill
+(Claude Code, Codex and any agent that reads `SKILL.md`) that gets the full text of a paper when the
+built-in web fetch fails. Its helper tries the routes a plain HTTP client reaches (arXiv HTML,
+bioRxiv/medRxiv JATS, Europe PMC and NCBI XML, the Zenodo, OSF and figshare APIs, OpenAlex
+open-access copies, `citation_pdf_url`), and never solves a bot challenge:
+
+```bash
+python3 skills/read-scientific-papers/fetch_paper.py https://www.biorxiv.org/content/10.1101/2020.02.07.937862v1.full -o paper.txt
+```
+
+Install it for Claude Code with `ln -s "$PWD/skills/read-scientific-papers" ~/.claude/skills/`.
+`WEBFETCH_NETWORK=1 pytest tests/test_fetch_paper.py` rechecks every route on papers of the matrix.
+
 ## Reproducing The Experiments
 
 The Claude harness is the script [`test_webfetch_providers.py`](/home/martin/workspace/prototypes/webfetch-papers/test_webfetch_providers.py). It reads a Claude session token from `~/.claude/.credentials.json`, calls `web_fetch_20260209` for each URL in `TESTS`, and writes results to [`webfetch_preprint_status.json`](/home/martin/workspace/prototypes/webfetch-papers/webfetch_preprint_status.json).
