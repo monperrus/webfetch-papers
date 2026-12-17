@@ -22,14 +22,19 @@ The five steps, in order:
 python3 $SKILL/search_papers.py "automated program repair" -n 20 [--from-year 2020] [--oa] [--sort cited|date] [--json]
 python3 $SKILL/search_papers.py "large language model repair" --source arxiv --sort date   # newest preprints
 python3 $SKILL/search_papers.py "second stage of labour" --source europepmc               # life sciences
+python3 $SKILL/search_papers.py "automated program repair" --source s2                      # Semantic Scholar ranking
+python3 $SKILL/search_papers.py "patches that pass the tests but are incorrect" --snippets  # passages of paper text
 ```
 
 - OpenAlex (default) covers every field, with venue, citation count, DOI, arXiv id and an open-access
   link. Search with several phrasings: the index matches words, not meaning.
 - Follow citations both ways for a review: the references of a key paper (OpenAlex `referenced_works`)
   and the papers citing it (`https://api.openalex.org/works?filter=cites:<OpenAlex id>`).
-- DBLP and Google Scholar challenge scripts (Anubis, CAPTCHA); Semantic Scholar's API answers 429
-  without an API key. Do not rely on them.
+- Semantic Scholar (`--source s2`) ranks for relevance to papers, and `--snippets` searches the paper
+  text itself (body and abstract passages, with their section): it finds a paper by what it claims,
+  when you do not know its title or vocabulary. It needs an API key (free on request) in `S2_API_KEY` or
+  the keyring (`S2_KEYRING=service:name`); anonymous calls get 429 under load and no snippets.
+- DBLP and Google Scholar challenge scripts (Anubis, CAPTCHA): do not rely on them.
 - Keep the DOI or arXiv id of every hit: the next steps take it.
 
 ## 2. Read the abstract

@@ -272,7 +272,8 @@ The following platforms were contacted about AI-agent accessibility:
 (Claude Code, Codex and any agent that reads `SKILL.md`) for the five steps of reading the literature,
 each with a script:
 
-1. search for papers: `search_papers.py` (OpenAlex, arXiv, Europe PMC);
+1. search for papers: `search_papers.py` (OpenAlex, Semantic Scholar with full-text snippet search, arXiv,
+   Europe PMC);
 2. read the abstract: `fetch_paper.py --abstract`;
 3. read the full text: `fetch_paper.py`, which tries the open routes a plain HTTP client reaches (arXiv
    HTML, bioRxiv/medRxiv JATS, Europe PMC and NCBI XML, the Zenodo, OSF and figshare APIs, OpenAlex

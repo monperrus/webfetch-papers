@@ -230,3 +230,15 @@ def test_search_openalex_finds_a_known_paper() -> None:
 def test_search_arxiv_requires_every_term() -> None:
     hits = search_papers.arxiv('"program repair"', 5, None, False, "relevance")
     assert hits and all(h["arxiv"] for h in hits)
+
+
+needs_s2_key = pytest.mark.skipif(not search_papers.s2_key(), reason="no Semantic Scholar API key")
+
+
+@network
+@needs_s2_key
+def test_search_s2_and_snippets_give_identifiers() -> None:
+    hits = search_papers.s2("automated program repair", 5, None, False, "relevance")
+    assert hits and all(h["corpus_id"] for h in hits)
+    snips = search_papers.s2_snippets("overfitting patches in program repair", 3, None, False, "relevance")
+    assert snips and all(h["snippet"] for h in snips) and any(h["doi"] or h["arxiv"] for h in snips)
