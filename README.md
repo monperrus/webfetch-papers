@@ -368,7 +368,9 @@ python3 wayback_test.py --save --claude --codex
 python3 wayback_test.py --match zenodo --claude   # re-run matching rows, keep the others
 ```
 
-`skill_matrix_test.py` runs `fetch_paper.py` on the full-text URLs either agent misses and writes [`skill_status.json`](skill_status.json):
+## Reproducing The Skill Dataset
+
+[`skill_matrix_test.py`](skill_matrix_test.py) runs `fetch_paper.py` on the full-text URLs either agent misses and writes [`skill_status.json`](skill_status.json):
 
 ```bash
 python3 skill_matrix_test.py [--match ssrn]
