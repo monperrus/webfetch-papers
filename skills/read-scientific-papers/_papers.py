@@ -66,8 +66,8 @@ def _urllib(url: str, ua: str, accept: str, retries: int = 1) -> Response:
                 body = gzip.decompress(body)
             return Response(resp.status, resp.headers.get("Content-Type", ""), body, via)
     except urllib.error.HTTPError as e:
-        if e.code >= 500 and retries:  # the scholarly APIs fail transiently
-            time.sleep(3)
+        if (e.code >= 500 or e.code == 429) and retries:  # the scholarly APIs and the Wayback CDX fail transiently
+            time.sleep(15 if e.code == 429 else 3)
             return _urllib(url, ua, accept, retries - 1)
         return Response(e.code, e.headers.get("Content-Type", "") if e.headers else "", e.read() or b"", via)
     except (TimeoutError, urllib.error.URLError, ConnectionError) as e:
