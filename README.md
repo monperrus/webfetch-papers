@@ -243,6 +243,26 @@ A user with a browser or a script can use the archive (fetch
 `https://web.archive.org/web/<ts>id_/<url>` for the original bytes); an
 agent limited to its own fetch tool cannot.
 
+### Does the read-scientific-papers skill get what the agents miss?
+
+Mostly. We ran the skill's `fetch_paper.py` on the 27 full-text URLs where
+Claude or Codex did not get the body, once with `--no-bypass` (the hosts'
+APIs and open copies, then the Wayback Machine) and once with the bypass
+tiers (browser User-Agent, curl_cffi, Byparr), on 2026-12-17
+(script: [`skill_matrix_test.py`](skill_matrix_test.py); data:
+[`skill_status.json`](skill_status.json)):
+
+- **Open routes and Wayback: 17 of 27 get the full text** (11 of the 21
+  that fail for both agents), mostly through APIs: bioRxiv/medRxiv JATS,
+  Europe PMC XML, the Zenodo, OSF and figshare APIs.
+- **With the bypass tiers: 20 of 27** (14 of 21): the PhilArchive, CORE
+  and ACM DL PDFs come through Byparr's cookies.
+- **Wayback is the route for 2**: the OpenReview PDF and ChemRxiv, read
+  through the archived copy of its OpenAlex open-access link. The archive
+  holds more, but the APIs answer first.
+- **Still partial, 7**: SSRN, TechRxiv, HAL, eLife, the IEEE Xplore page
+  and stamp PDF, the Semantic Scholar reader.
+
 ## Contacted Platforms
 
 The following platforms were contacted about AI-agent accessibility:
@@ -346,4 +366,10 @@ Notes:
 ```bash
 python3 wayback_test.py --save --claude --codex
 python3 wayback_test.py --match zenodo --claude   # re-run matching rows, keep the others
+```
+
+`skill_matrix_test.py` runs `fetch_paper.py` on the full-text URLs either agent misses and writes [`skill_status.json`](skill_status.json):
+
+```bash
+python3 skill_matrix_test.py [--match ssrn]
 ```
