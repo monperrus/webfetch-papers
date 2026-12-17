@@ -155,8 +155,14 @@ def r_philarchive(ids: Ids) -> Iterator[tuple[str, str]]:
 
 
 def r_acm(ids: Ids) -> Iterator[tuple[str, str]]:
+    """ACM DL: the PDF, and the reader page, whose `epubUrl` is a signed `pdfdirect?hmac=` PDF link (from
+    a browser HAR, 2026-12-17). Both sit behind a Cloudflare challenge that passes some requests only."""
     if ids.doi.startswith("10.1145/"):
         yield "acm-pdf", f"https://dl.acm.org/doi/pdf/{ids.doi}"
+        yield "acm-epdf", f"https://dl.acm.org/doi/epdf/{ids.doi}"
+
+
+EPUB_URL_RE = re.compile(rb'"epubUrl":"(/doi/pdfdirect/[^"]+)"')
 
 
 def wayback_url(url: str) -> str:
@@ -197,6 +203,9 @@ def _candidates(ids: Ids, res: Result) -> Iterator[tuple[str, str]]:
 def _try(name: str, url: str, bypass: bool, res: Result) -> tuple[str, str, dict[str, str]]:
     """Fetch one candidate; record the attempt. Returns (outcome, text, page meta)."""
     tries = get(url, bypass=bypass)
+    if tries[-1].ok and (m := EPUB_URL_RE.search(tries[-1].body)):  # ACM reader page: fetch its signed PDF
+        pdf = urllib.parse.urljoin(url, m.group(1).decode().replace("\\u003d", "="))
+        tries += get(pdf, bypass=bypass, referer=url)
     last = tries[-1]
     via = " > ".join(t.via for t in tries)
     if not last.ok:

@@ -77,14 +77,27 @@ def _urllib(url: str, ua: str, accept: str, retries: int = 1) -> Response:
         return Response(0, "", str(e).encode(), via)
 
 
-def _cffi(url: str, profile: str, cookies: dict | None = None, ua: str | None = None) -> Response | None:
+# One curl_cffi session per (host, profile), kept for the whole run: once Cloudflare lets a session through,
+# its cookies get the next pages of the same host more often (ACM DL, 2026-12-17: 3 of 5 PDFs in a row,
+# against about 1 in 3 for fresh clients).
+_SESSIONS: dict[tuple[str, str], object] = {}
+
+
+def _cffi(url: str, profile: str, cookies: dict | None = None, ua: str | None = None,
+          referer: str | None = None) -> Response | None:
     try:
         from curl_cffi import requests as cffi_requests
     except ImportError:
         return None
+    host = urllib.parse.urlparse(url).netloc
+    sess = _SESSIONS.get((host, profile))
+    if sess is None:
+        sess = _SESSIONS[(host, profile)] = cffi_requests.Session(impersonate=profile)  # type: ignore[arg-type]
+    for name, value in (cookies or {}).items():
+        sess.cookies.set(name, value, domain=host)  # type: ignore[attr-defined]
+    headers = {k: v for k, v in (("User-Agent", ua), ("Referer", referer)) if v}
     try:
-        r = cffi_requests.get(url, impersonate=profile, timeout=TIMEOUT, allow_redirects=True,
-                              cookies=cookies or None, headers={"User-Agent": ua} if ua else None)
+        r = sess.get(url, timeout=TIMEOUT, allow_redirects=True, headers=headers or None)  # type: ignore[attr-defined]
     except Exception as e:  # noqa: BLE001  a TLS or network error is one failed tier, not a crash
         return Response(0, "", str(e).encode(), f"cffi:{profile}")
     return Response(r.status_code, r.headers.get("content-type", ""), r.content,
@@ -118,7 +131,10 @@ def _solver(url: str) -> list[Response]:
     return out
 
 
-def get(url: str, accept: str = "*/*", bypass: bool = False) -> list[Response]:
+CFFI_ROUNDS = int(os.environ.get("PAPER_CFFI_ROUNDS", "3"))  # Cloudflare scores each request: retrying pays
+
+
+def get(url: str, accept: str = "*/*", bypass: bool = False, referer: str | None = None) -> list[Response]:
     """Fetch through the tiers until one answers 200 without a challenge. Returns every tier tried.
 
     Always: the tool User-Agent, then a browser User-Agent (DIVA refuses the first, eLife the second).
@@ -131,13 +147,18 @@ def get(url: str, accept: str = "*/*", bypass: bool = False) -> list[Response]:
     tries.append(_urllib(url, UA_BROWSER, accept))
     if tries[-1].ok or not bypass:
         return tries
-    for profile in CFFI_PROFILES:
-        r = _cffi(url, profile)
-        if r is None:
-            break
-        tries.append(r)
-        if r.ok:
-            return tries
+    for rnd in range(CFFI_ROUNDS):
+        if rnd:
+            time.sleep(6)
+        for profile in CFFI_PROFILES:
+            r = _cffi(url, profile, referer=referer)
+            if r is None:
+                break
+            tries.append(r)
+            if r.ok:
+                return tries
+            if r.code not in (403, 429, 503):  # not a challenge: retrying will not help
+                return tries
     tries.extend(_solver(url))
     return tries
 

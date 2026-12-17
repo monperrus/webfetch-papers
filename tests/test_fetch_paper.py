@@ -200,6 +200,49 @@ def test_wayback_raw_capture_of_a_blocked_pdf() -> None:
     assert fetch_paper.wayback_url("https://archive.org/download/x/y.pdf") == ""  # not indexed by CDX
 
 
+# Full-text URLs of the matrix that block Claude's or Codex's web tool and whose Wayback capture holds the
+# paper body (wayback_status.json, 2026-12-17). Other routes usually read them first; this checks that the
+# Wayback route alone would. Not covered: figshare (the capture is a zip of the files, which to_text does
+# not open) and the bioRxiv PDF (test above).
+@network
+@pytest.mark.parametrize("url", [
+    "https://www.biorxiv.org/content/10.1101/2020.02.07.937862v1.full",
+    "https://www.medrxiv.org/content/10.1101/2020.04.09.20059360v1.full",
+    "https://eartharxiv.org/repository/object/5000/download/9912/",
+    "https://www.preprints.org/frontend/manuscript/c739e254736f5f604c2a4686fca1fe46/download_pub",
+    "https://zenodo.org/records/8355191/files/2023_masa_Noser.pdf?download=1",  # a German thesis: PDF rule
+    "https://kth.diva-portal.org/smash/get/diva2:1953484/FULLTEXT01.pdf",
+    "https://f1000research.com/articles/9-58",
+    "https://peerj.com/articles/13500/",
+    "https://openreview.net/pdf?id=rJ4km2R5t7",
+])
+def test_wayback_capture_holds_the_full_text(url: str) -> None:
+    archived = fetch_paper.wayback_url(url)
+    assert archived, f"no 200 capture of {url}"
+    res = fetch_paper.Result()
+    outcome, _, _ = fetch_paper._try("wayback", archived, False, res)
+    assert outcome == "FULL_TEXT", res.attempts
+
+
+@network
+@pytest.mark.parametrize("url", [  # hosts that also block the archive's crawler: Save Page Now captured nothing
+    "https://papers.ssrn.com/sol3/Delivery.cfm?abstractid=4573321&mirid=1",
+    "https://dl.acm.org/doi/pdf/10.1145/1294261.1294281",
+    "https://hal.science/hal-04582397/document",
+])
+def test_wayback_has_no_capture_of_crawler_blocking_hosts(url: str) -> None:
+    assert fetch_paper.wayback_url(url) == ""
+
+
+@network
+@needs_cffi
+def test_acm_dl_paper_with_no_open_copy() -> None:
+    # Dynamo has no arXiv, repository or Wayback copy: only the challenged ACM routes remain.
+    res = fetch_paper.fetch_full_text("10.1145/1294261.1294281")
+    assert res.status == "FULL_TEXT", res.attempts
+    assert res.route.startswith(("acm-pdf", "acm-epdf")) and res.source_url.startswith("https://dl.acm.org/")
+
+
 @network
 def test_no_bypass_reports_blocked_without_text() -> None:
     res = fetch_paper.fetch_full_text("https://dl.acm.org/doi/10.1145/1294261.1294281", bypass=False)

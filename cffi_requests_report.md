@@ -30,8 +30,8 @@ Three scripts, three questions:
 | medRxiv | 403 | 403 | **200** | fingerprint bypass works |
 | PREPRINTS.org | 403 | 403 | **200** | fingerprint bypass works |
 | PeerJ | 403 | 403 | **200** | fingerprint bypass works |
-| ACM DL (abstract) | 403 | 403 | 403 (all 4 profiles, 2026-11-28) | site-wide Cloudflare challenge (`cf-mitigated: challenge`) |
-| ACM DL (PDF) | 403 | 403 | 403 (all 4 profiles, 2026-11-28) | same |
+| ACM DL (abstract) | 403 | 403 | intermittent: 403 in the isolation run, **200** in the full-matrix run (both 2026-11-28) | site-wide Cloudflare challenge (`cf-mitigated: challenge`) that passes some requests only |
+| ACM DL (PDF) | 403 | 403 | intermittent: 403 in the isolation run, **200** (894,069-byte PDF) in the full-matrix run | same; see "ACM DL is intermittent" below |
 | TechRxiv | 403 | 403 | **200** | fingerprint bypass retrieves the live landing page and its full-text PDF |
 | ChemRxiv | 403 | 403 | **200** | fingerprint bypass retrieves the live landing page and its full-text PDF |
 | Zenodo (both records) | 403 | **200** | 403 (chrome124) / **200** (firefox133) | profile-specific: chrome124's fingerprint is itself blocklisted; other profiles or plain headers pass |
@@ -52,15 +52,28 @@ set on the stock Python TLS stack is not enough. That confirms these sites
 are fingerprinting the TLS layer, not just inspecting headers, and that
 curl_cffi's impersonation is doing real, non-cosmetic work for them.
 
-**It is not a universal fix.** 7 of 12 stayed 403 (or 429) across every
-impersonation profile tried (SSRN, PhilArchive, ResearchGate, ACM DL abstract
-and PDF) or flipped
+**It is not a universal fix.** 7 of 12 stayed 403 (or 429) in the isolation
+run across every impersonation profile tried (SSRN, PhilArchive, ResearchGate,
+ACM DL abstract and PDF; ACM passed in the full-matrix run, see below) or flipped
 in a profile-dependent way that argues against relying on any single
 profile (Zenodo: blocked under `chrome124`, passed under `firefox133` and
 under plain headers). The 4 fully-resistant sites are consistent with
 JS-challenge/Cloudflare-managed-challenge gates rather than pure TLS
 fingerprinting — curl_cffi doesn't execute JavaScript, so it can't solve
 those regardless of which browser it impersonates.
+
+**ACM DL is intermittent, not closed.** Cloudflare scores each request: on
+2026-12-17, 36 requests over 3 rounds 20 s apart (3 papers, `/doi/pdf/` and
+`/doi/epdf/`, 2 profiles) passed 6 of 18 times with `safari184` and 0 of 18
+with `chrome131`: none in the first round, then 3 per round, with no
+pattern in the path or the paper. A curl_cffi session that passed
+once kept passing for 3 of the next 5 ACM PDFs. A browser HAR shows how a
+human gets the PDF: the reader page `/doi/epdf/<doi>` embeds a signed link
+`/doi/pdfdirect/<doi>?hmac=<time>-<signature>`, fetched with the reader page
+as `Referer`; that link is also challenged unless the session already
+passed. The root cause of which requests pass is not known yet.
+`skills/read-scientific-papers/fetch_paper.py` retries `safari184` in rounds,
+keeps its session, and follows the `epdf` route.
 
 **The replacement TechRxiv and ChemRxiv records are live.** With the
 normal curl baseline they return 403, but `curl_cffi` with `chrome124`

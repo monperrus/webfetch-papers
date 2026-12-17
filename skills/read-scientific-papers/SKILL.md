@@ -78,8 +78,13 @@ then a browser `User-Agent` (DIVA refuses the tool string).
 **Then escalate on the URLs that refused**, one tier at a time, stopping at the first that answers:
 
 1. **curl_cffi browser impersonation** (TLS and HTTP/2 fingerprint, not only the User-Agent), profiles
-   `safari184`, `chrome131`, `firefox133`. Measured 2026-12-17: `safari184` gets the medRxiv PDF,
-   which refuses a plain client; it got the ACM DL PDF once, then ACM challenged every profile.
+   `safari184`, `chrome131`, `firefox133`, in up to 3 rounds 6 s apart, each profile keeping one
+   session per host. Measured 2026-12-17: `safari184` gets the medRxiv PDF, which refuses a plain client.
+   **ACM DL** scores each request: `safari184` passes about 1 in 3, `chrome131` never, and a session that
+   passed once keeps passing more often. Besides `/doi/pdf/<doi>` the script follows the reader route a
+   browser uses: `/doi/epdf/<doi>` embeds a signed `/doi/pdfdirect/<doi>?hmac=...` link, fetched with the
+   reader page as `Referer`. On 6 ACM papers, all 6 were read: 3 through an open copy (arXiv, OpenAlex,
+   Wayback), 3 through these tiers.
 2. **Cloudflare solver.** A headless browser behind a FlareSolverr-compatible API solves the JavaScript
    challenge; the script then replays its `cf_clearance` cookie and User-Agent with curl_cffi to get the
    PDF bytes (the solver alone returns the browser's PDF viewer, not the file). This gets PhilArchive's
@@ -92,8 +97,8 @@ then a browser `User-Agent` (DIVA refuses the tool string).
    flaky: the same URL can pass and time out on successive runs, so retry once.
 
 `--no-bypass` stops after the open routes. Fetch one paper at a time: the bypass tiers are for reading
-a paper, not for crawling a site. Still blocked after all tiers (measured: ResearchGate, IEEE Xplore,
-the ChemRxiv and SSRN PDFs, DBLP's Anubis): search an open copy by title (step 1, `--oa`, or
+a paper, not for crawling a site. Still blocked after all tiers (measured: IEEE Xplore,
+the ChemRxiv and SSRN PDFs, ResearchGate's PDFs, DBLP's Anubis): search an open copy by title (step 1, `--oa`, or
 `--source arxiv`), then the authors' home pages.
 
 Check what you got: HTTP 200 can still be a challenge page, a JavaScript shell or the abstract page.
