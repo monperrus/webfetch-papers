@@ -8,6 +8,7 @@ Open access is not the same as agent-readable.
 - **Codex** additionally succeeded on `DIVA Portal`, `F1000Research`, and `OpenReview` PDFs.
 - **Claude** succeeded on the direct `Internet Archive`, `EarthArXiv` and `PREPRINTS.org` PDFs, which **Codex** fails to fetch.
 - Every platform has a full-text URL (PDF and/or HTML) in the matrix, except ResearchGate (see `tests/test_matrix.py`). For Claude, a readable abstract page often hides an unreadable PDF: on SSRN, PhilArchive, PsyArXiv, OSF and Zenodo it gets the abstract page but not the PDF.
+- The Wayback Machine is no workaround: it archives the paper body for 10 of the 24 full-text URLs Claude fails on, but neither Claude nor Codex can fetch `web.archive.org`.
 - The main failure modes are not copyright or paywalls. They are bot protection, JavaScript-heavy delivery, and fetch/runtime incompatibilities.
 
 For authors who want the broadest agent accessibility today, **arXiv HTML/PDF remains the safest target**. `PubMed Central`, `PLOS ONE`, `ACL Anthology` PDF, and `NeurIPS` PDF are also strong.
@@ -210,6 +211,38 @@ each, and on the 5 full-text URLs added later once
   Europe PMC page shell (900 characters). The SSRN PDF link sends a fresh
   browser session to the abstract page.
 
+### Can the Wayback Machine serve the full text instead?
+
+No, not to these agents. We looked up the 34 full-text URLs in the
+Wayback Machine (`web.archive.org`) on 2026-12-17, submitted the
+uncaptured ones to Save Page Now, checked the archived bytes, and gave
+Claude and Codex the replay URL `https://web.archive.org/web/<ts>/<url>`
+(script: [`wayback_test.py`](wayback_test.py); data:
+[`wayback_status.json`](wayback_status.json)):
+
+- **Neither agent reads web.archive.org.** 0 of 23 archived URLs, with
+  arXiv, ACL and NeurIPS PDFs as controls that both read on the original
+  host. Claude's API `web_fetch` refuses the host (`url_not_allowed`), and
+  so does Claude Code's WebFetch (`Claude Code is unable to fetch from
+  web.archive.org`). Codex answers `ERROR` ("not accessible via live web
+  fetch") on every one. `archive.org/download/...` is not affected: Claude
+  reads the Internet Archive PDF.
+- **The archive often holds what the agents miss.** It has the paper body
+  (PDF, HTML, or figshare's zip) for 10 of the 24 full-text URLs that fail
+  for Claude, and for 7 of the 21 that fail for both agents: bioRxiv HTML
+  and PDF, medRxiv HTML, both Zenodo PDFs, figshare, PeerJ.
+- **Save Page Now does not get past the hosts that block agents.** Of 13
+  submissions, 3 produced a capture (the PREPRINTS.org and second Zenodo
+  PDFs, eLife, whose capture is a 300-character stub). SSRN, TechRxiv,
+  ChemRxiv, PsyArXiv, OSF, PhilArchive, HAL, CORE, Europe PMC and ACM DL
+  stay uncaptured (Save Page Now answers 520/523 or captures nothing).
+- **Archived stubs.** The IEEE Xplore page and stamp PDF and the Semantic
+  Scholar reader are archived as JavaScript shells without the paper text.
+
+A user with a browser or a script can use the archive (fetch
+`https://web.archive.org/web/<ts>id_/<url>` for the original bytes); an
+agent limited to its own fetch tool cannot.
+
 ## Contacted Platforms
 
 The following platforms were contacted about AI-agent accessibility:
@@ -294,3 +327,12 @@ Notes:
 
 - The Codex runner uses the local CLI surface with `--search`, not the manual interactive workflow used to produce the first repo snapshot.
 - Because Codex web behavior can vary by model, auth state, and product surface, reruns should be treated as time-stamped measurements of this specific harness.
+
+## Reproducing The Wayback Dataset
+
+[`wayback_test.py`](wayback_test.py) looks up each full-text URL in the Wayback CDX API and classifies the archived bytes; `--save` submits uncaptured URLs to Save Page Now, `--claude` and `--codex` ask the agents to read the replay URL. It writes [`wayback_status.json`](wayback_status.json).
+
+```bash
+python3 wayback_test.py --save --claude --codex
+python3 wayback_test.py --match zenodo --claude   # re-run matching rows, keep the others
+```
