@@ -133,6 +133,26 @@ def test_unread_report_silent_without_failures(tmp_path: Path, monkeypatch: pyte
 
 # ---------------------------------------------------------------- network
 
+@pytest.mark.parametrize(("url", "origin", "same"), [
+    ("https://api.biorxiv.org/details/biorxiv/10.1101/x", "https://www.biorxiv.org/content/10.1101/x.full", True),
+    ("https://osf.io/download/tgzdk/", "https://psyarxiv.com/tgzdk/", True),  # PsyArXiv is served by OSF
+    ("https://ndownloader.figshare.com/files/1", "https://figshare.com/articles/x/1", True),
+    ("https://web.archive.org/web/2026id_/https://openreview.net/pdf?id=x", "https://openreview.net/pdf?id=x", True),
+    ("https://www.ebi.ac.uk/europepmc/webservices/rest/PMC1/fullTextXML", "https://europepmc.org/article/PMC/PMC1", True),
+    ("https://www.ebi.ac.uk/europepmc/webservices/rest/PMC1/fullTextXML", "https://peerj.com/articles/13500/", False),
+    ("https://core.ac.uk/download/1.pdf", "https://www.ebi.ac.uk/x", False),  # boundary: both end in ac.uk
+    ("https://web.archive.org/web/2026id_/https://doi.org/10.1287/x", "https://papers.ssrn.com/x", False),
+    ("https://arxiv.org/pdf/2401.00001", "https://chemrxiv.org/doi/pdf/10.26434/x", False),
+])
+def test_strict_mode_keeps_only_the_urls_provider(url: str, origin: str, same: bool) -> None:
+    assert fetch_paper.same_provider(url, origin) is same
+
+
+def test_strict_mode_needs_a_url() -> None:
+    with pytest.raises(ValueError):
+        fetch_paper.fetch_full_text("10.1145/1294261.1294281", strict=True)
+
+
 network = pytest.mark.skipif(os.environ.get("WEBFETCH_NETWORK") != "1", reason="set WEBFETCH_NETWORK=1")
 needs_cffi = pytest.mark.skipif(importlib.util.find_spec("curl_cffi") is None, reason="curl_cffi not installed")
 

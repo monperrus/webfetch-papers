@@ -52,7 +52,7 @@ ABSTRACT_WORDS = 40
 class Attempt:
     route: str
     url: str
-    outcome: str  # FULL_TEXT | ABSTRACT | PARTIAL | BLOCKED | ERROR
+    outcome: str  # FULL_TEXT | ABSTRACT | PARTIAL | BLOCKED | ERROR | SKIPPED (strict mode)
     via: str = ""
     words: int = 0
     note: str = ""
@@ -224,8 +224,30 @@ def _try(name: str, url: str, bypass: bool, res: Result) -> tuple[str, str, dict
     return outcome, text, meta
 
 
-def fetch_full_text(s: str, bypass: bool = True) -> Result:
+# Strict mode (--strict-do-not-use) is for the webfetch-papers measurement only: it reads a URL from its own
+# provider, never from another copy of the paper, which is what a reader wants. Domains of one provider:
+SAME_PROVIDER = ({"psyarxiv.com", "osf.io"}, {"europepmc.org", "ebi.ac.uk"})
+WAYBACK_RE = re.compile(r"^https?://web\.archive\.org/web/\d+(?:id_)?/(.+)$")
+
+
+def _site(url: str) -> str:
+    labels = urllib.parse.urlsplit(url).netloc.lower().split(":")[0].split(".")
+    n = 3 if len(labels) >= 3 and len(labels[-1]) == 2 and labels[-2] in ("ac", "co", "gov", "edu", "org") else 2
+    return ".".join(labels[-n:])  # core.ac.uk and ebi.ac.uk are two providers
+
+
+def same_provider(url: str, origin: str) -> bool:
+    """`url` is on `origin`'s provider (its domain or an alias), or is a Wayback copy of such a URL."""
+    if m := WAYBACK_RE.match(url):
+        url = m.group(1)
+    a, b = _site(url), _site(origin)
+    return a == b or any({a, b} <= group for group in SAME_PROVIDER)
+
+
+def fetch_full_text(s: str, bypass: bool = True, strict: bool = False) -> Result:
     res = Result()
+    if strict and not s.startswith("http"):
+        raise ValueError("strict mode needs a URL: it reads only from that URL's provider")
     best: list[tuple[str, str, str]] = []  # partial texts: (text, url, route)
     tried: set[str] = set()
     blocked: list[tuple[str, str]] = []
@@ -233,6 +255,9 @@ def fetch_full_text(s: str, bypass: bool = True) -> Result:
     def attempt(name: str, url: str, escalate: bool) -> tuple[str, str, dict[str, str]]:
         """Fetch one URL. A landing page that names its PDF counts only if the PDF does not read."""
         tried.add(url)
+        if strict and not same_provider(url, s):
+            res.attempts.append(Attempt(name, url, "SKIPPED", note="strict: another provider"))
+            return "SKIPPED", "", {}
         outcome, text, meta = _try(name, url, escalate, res)
         if outcome == "BLOCKED" and not escalate:
             blocked.append((name, url))
@@ -361,9 +386,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--abstract", action="store_true", help="fetch only the abstract")
     ap.add_argument("--no-bypass", action="store_true", help="no browser User-Agent, curl_cffi or solver")
     ap.add_argument("--json", action="store_true", help="print a JSON report (with -o, the text goes to the file)")
+    # Measurement only (webfetch-papers): skips every copy of the paper outside the URL's provider. Hidden from
+    # --help on purpose: a reader always wants the other copies.
+    ap.add_argument("--strict-do-not-use", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     bypass = not a.no_bypass
-    res = fetch_abstract(a.paper, bypass) if a.abstract else fetch_full_text(a.paper, bypass)
+    res = fetch_abstract(a.paper, bypass) if a.abstract else fetch_full_text(a.paper, bypass, a.strict_do_not_use)
     wanted = "ABSTRACT" if a.abstract else "FULL_TEXT"
     log_run({"input": a.paper, "host": host_of(a.paper), "mode": "abstract" if a.abstract else "full_text",
              "status": res.status, "route": res.route, "via": res.via, "source_url": res.source_url,

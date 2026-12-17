@@ -165,3 +165,41 @@ def merge_results(path, results):
     rows = {key(r): r for r in old} | {key(r): r for r in results}
     order = {(t[0], t[1]): i for i, t in enumerate(TESTS)}
     return sorted(rows.values(), key=lambda r: order.get(key(r), len(order)))
+
+
+# Providers that copy papers from elsewhere by design: their paper need not be provider-only.
+MIRROR_PROVIDERS = ("ar5iv", "PubMed Central", "Europe PMC", "CORE", "Semantic Scholar", "Internet Archive",
+                    "ResearchGate")
+
+# The title of each provider's paper(s) in TESTS, for provider_only_check.py.
+PAPER_TITLES = {
+    "arXiv": "Attention Is All You Need",
+    "bioRxiv": "The species Severe acute respiratory syndrome-related coronavirus: classifying 2019-nCoV "
+               "and naming it SARS-CoV-2",
+    "medRxiv": "Testing of asymptomatic individuals for fast feedback-control of COVID-19 pandemic",
+    "SSRN": "Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of "
+            "Artificial Intelligence on Knowledge Worker Productivity and Quality",
+    "TechRxiv": "Dual-Processor Architectural Approaches to Distributed Processing in Embedded Robotics",
+    "ChemRxiv": "A Multiagent-Driven Robotic AI Chemist Enabling Autonomous Chemical Research On Demand",
+    "PsyArXiv": "We don't know what you did last summer. On the importance of transparent reporting of "
+                "reaction time data pre-processing",
+    "EarthArXiv": "Future Temperature Related Deaths in the U.S.",
+    "OSF Preprints": "Equivalent approaches to dealing with unobserved heterogeneity in cross-lagged panel models? "
+                     "Investigating the benefits and drawbacks of the latent curve model with structured residuals "
+                     "and the random intercept cross-lagged panel model.",
+    "PhilArchive": "World Models in LLMs: Representing Causes and Principles",
+    "PREPRINTS.org": "Imatinib Sets Pericyte Mosaic in the Retina",
+    "Zenodo": "«paaradox»: Eine intersektionale Analyse zum Einfluss gesellschaftlicher Narrative der "
+              "Beziehungsgestaltung auf die Paarberatung",
+    "figshare": "A Multifunctional Additive Based on the Cation–Anion Synergistic Effect for Highly Stable Zinc "
+                "Metal Anodes",
+    "PLOS ONE": "Influence of competition on performance factors in under-19 soccer players at national league level",
+    "F1000Research": "Current routines for antibiotic prophylaxis prior to transrectal prostate biopsy: a national "
+                     "survey to all urology clinics in Sweden",
+    "PeerJ": "Prevalence of food addiction using the Yale-C scale in Mexican children with overweight and obesity",
+    "IEEE Xplore": "Imbalanced Data Problem in Machine Learning: A Review",
+    "ACM DL": "Dynamo: amazon's highly available key-value store",
+    "ACL Anthology": "One Cannot Stand for Everyone! Leveraging Multiple User Simulators to train Task-oriented "
+                     "Dialogue Systems",
+    "NeurIPS": "Attention Is All You Need",
+}
