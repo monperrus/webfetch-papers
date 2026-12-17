@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T08:01:00.291369+00:00",
+  "generated_at": "2026-12-17T08:40:18.183726+00:00",
   "results": [
     {
       "provider": "bioRxiv",
@@ -90,10 +90,10 @@
         "words": 0
       },
       "bypass": {
-        "status": "PARTIAL",
+        "status": "FULL_TEXT",
         "route": "direct+bypass",
         "source_url": "https://www.techrxiv.org/doi/pdf/10.36227/techrxiv.176650290.00170058/v1",
-        "words": 565
+        "words": 3127
       }
     },
     {
@@ -299,10 +299,10 @@
         "words": 0
       },
       "bypass": {
-        "status": "PARTIAL",
-        "route": "direct+bypass",
-        "source_url": "https://hal.science/hal-04582397/document",
-        "words": 12
+        "status": "NOTHING",
+        "route": "",
+        "source_url": "",
+        "words": 0
       }
     },
     {
@@ -351,15 +351,15 @@
       "codex": "ERROR",
       "no_bypass": {
         "status": "FULL_TEXT",
-        "route": "europepmc-xml",
-        "source_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7386622/fullTextXML",
-        "words": 9886
+        "route": "ncbi-efetch",
+        "source_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=7386622",
+        "words": 9645
       },
       "bypass": {
         "status": "FULL_TEXT",
-        "route": "europepmc-xml",
-        "source_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7386622/fullTextXML",
-        "words": 9886
+        "route": "ncbi-efetch",
+        "source_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=7386622",
+        "words": 9645
       }
     },
     {
@@ -408,9 +408,9 @@
       "codex": "ERROR",
       "no_bypass": {
         "status": "FULL_TEXT",
-        "route": "europepmc-xml",
-        "source_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9147313/fullTextXML",
-        "words": 3436
+        "route": "ncbi-efetch",
+        "source_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=9147313",
+        "words": 3225
       },
       "bypass": {
         "status": "FULL_TEXT",
@@ -483,10 +483,10 @@
       "claude": "ERROR",
       "codex": "BLOCKED",
       "no_bypass": {
-        "status": "NOTHING",
-        "route": "",
-        "source_url": "",
-        "words": 0
+        "status": "PARTIAL",
+        "route": "acm-epdf>wayback",
+        "source_url": "https://web.archive.org/web/20220121204919id_/https://dl.acm.org/doi/epdf/10.1145/1294261.1294281",
+        "words": 1934
       },
       "bypass": {
         "status": "FULL_TEXT",

@@ -8,7 +8,8 @@ FULL_TEXT (webfetch_preprint_status.json, codex_web_status.json), runs
 `fetch_paper.py --json` twice: with `--no-bypass` (open routes, then the
 Wayback Machine) and without it (then also browser User-Agent, curl_cffi and a
 FlareSolverr-compatible solver, if one runs). Records the status, the route
-that gave the text, and its word count. Writes `skill_status.json`.
+that gave the text, and its word count. Writes `skill_status.json`; with
+`--texts DIR`, also the text of each bypass run.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -36,8 +38,12 @@ def agent_status(path: str) -> dict[tuple[str, str], str]:
     return {(r["provider"], r["url_label"]): r["status"] for r in rows}
 
 
-def run(url: str, flags: list[str]) -> dict:
-    cmd = [sys.executable, str(FETCH), url, "--json", *flags]
+def text_name(provider: str, label: str) -> str:
+    return re.sub(r"[^A-Za-z0-9]+", "_", f"{provider}_{label}") + ".txt"
+
+
+def run(url: str, flags: list[str], text_file: Path | None = None) -> dict:
+    cmd = [sys.executable, str(FETCH), url, "--json", *flags, *(["-o", str(text_file)] if text_file else [])]
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=900, check=False,
                            env=os.environ | {"PAPER_LOG": "0"})
@@ -51,7 +57,10 @@ def run(url: str, flags: list[str]) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--match", help="Only URLs whose provider/label/URL/description contains this")
+    ap.add_argument("--texts", type=Path, help="Write each text of the bypass run here (reference for agent_skill_test.py)")
     args = ap.parse_args()
+    if args.texts:
+        args.texts.mkdir(parents=True, exist_ok=True)
     claude, codex = agent_status("webfetch_preprint_status.json"), agent_status("codex_web_status.json")
     tests = [t for t in select_tests(args.match) if expected_status(t[1]) == "FULL_TEXT"
              and "FULL_TEXT" != claude.get(t[:2]) or expected_status(t[1]) == "FULL_TEXT"
@@ -63,7 +72,8 @@ def main() -> None:
         for mode, flags in MODES.items():
             if any(h in url for h in SLOW_HOSTS):
                 time.sleep(60)
-            row[mode] = run(url, flags)
+            text_file = args.texts / text_name(provider, label) if args.texts and mode == "bypass" else None
+            row[mode] = run(url, flags, text_file)
         print(f"  {provider:18} {label:22} no_bypass={row['no_bypass']['status']:9} "
               f"{row['no_bypass'].get('route') or '':28} bypass={row['bypass']['status']:9} "
               f"{row['bypass'].get('route') or ''}", flush=True)

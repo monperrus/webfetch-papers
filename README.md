@@ -255,13 +255,13 @@ tiers (browser User-Agent, curl_cffi, Byparr), on 2026-12-17
 - **Open routes and Wayback: 17 of 27 get the full text** (11 of the 21
   that fail for both agents), mostly through APIs: bioRxiv/medRxiv JATS,
   Europe PMC XML, the Zenodo, OSF and figshare APIs.
-- **With the bypass tiers: 20 of 27** (14 of 21): the PhilArchive, CORE
-  and ACM DL PDFs come through Byparr's cookies.
+- **With the bypass tiers: 21 of 27** (15 of 21): the TechRxiv,
+  PhilArchive, CORE and ACM DL PDFs come through these tiers. ACM DL lets these requests through only intermittently.
 - **Wayback is the route for 2**: the OpenReview PDF and ChemRxiv, read
   through the archived copy of its OpenAlex open-access link. The archive
   holds more, but the APIs answer first.
-- **Still partial, 7**: SSRN, TechRxiv, HAL, eLife, the IEEE Xplore page
-  and stamp PDF, the Semantic Scholar reader.
+- **Still partial, 5**: SSRN, eLife, the IEEE Xplore page and stamp PDF,
+  the Semantic Scholar reader. **Nothing, 1**: HAL.
 
 ## Contacted Platforms
 

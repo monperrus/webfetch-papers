@@ -29,3 +29,6 @@ venv/
 *.nav
 *.snm
 *.vrb
+
+# Reference paper texts written by skill_matrix_test.py --texts (regenerable, not ours to publish)
+paper_texts/
