@@ -269,17 +269,27 @@ The following platforms were contacted about AI-agent accessibility:
 ## Skill For Coding Agents
 
 [`skills/read-scientific-papers/`](skills/read-scientific-papers/SKILL.md) is an agent skill
-(Claude Code, Codex and any agent that reads `SKILL.md`) that gets the full text of a paper when the
-built-in web fetch fails. Its helper tries the routes a plain HTTP client reaches (arXiv HTML,
-bioRxiv/medRxiv JATS, Europe PMC and NCBI XML, the Zenodo, OSF and figshare APIs, OpenAlex
-open-access copies, `citation_pdf_url`), and never solves a bot challenge:
+(Claude Code, Codex and any agent that reads `SKILL.md`) for the five steps of reading the literature,
+each with a script:
+
+1. search for papers: `search_papers.py` (OpenAlex, arXiv, Europe PMC);
+2. read the abstract: `fetch_paper.py --abstract`;
+3. read the full text: `fetch_paper.py`, which tries the open routes a plain HTTP client reaches (arXiv
+   HTML, bioRxiv/medRxiv JATS, Europe PMC and NCBI XML, the Zenodo, OSF and figshare APIs, OpenAlex
+   open-access copies, `citation_pdf_url`), then escalates on the URLs that refused: browser
+   User-Agent, `curl_cffi` browser impersonation, and a Cloudflare solver (Byparr, FlareSolverr) whose
+   cookies it replays to get the PDF bytes;
+4. read the text one section at a time: `sections.py`;
+5. report the papers that could not be read: `unread_report.py`, from the log of every fetch, which also
+   tells which hosts to add routes for.
 
 ```bash
 python3 skills/read-scientific-papers/fetch_paper.py https://www.biorxiv.org/content/10.1101/2020.02.07.937862v1.full -o paper.txt
+python3 skills/read-scientific-papers/sections.py paper.txt -s discussion
 ```
 
 Install it for Claude Code with `ln -s "$PWD/skills/read-scientific-papers" ~/.claude/skills/`.
-`WEBFETCH_NETWORK=1 pytest tests/test_fetch_paper.py` rechecks every route on papers of the matrix.
+`WEBFETCH_NETWORK=1 pytest tests/test_fetch_paper.py` rechecks the routes on papers of the matrix.
 
 ## Reproducing The Experiments
 

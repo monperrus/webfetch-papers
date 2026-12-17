@@ -1,29 +1,38 @@
-"""Checks of skills/read-scientific-papers/fetch_paper.py.
+"""Checks of the read-scientific-papers skill scripts (skills/read-scientific-papers/).
 
-Offline tests always run. The network tests fetch real papers of the matrix and run only
-with WEBFETCH_NETWORK=1: `WEBFETCH_NETWORK=1 pytest tests/test_fetch_paper.py`.
+Offline tests always run. Network tests read real papers of the matrix and run only with
+WEBFETCH_NETWORK=1; the bypass tests also need curl_cffi, and the solver tests a running
+FlareSolverr-compatible solver (see the skill's SKILL.md):
+  WEBFETCH_NETWORK=1 pytest tests/test_fetch_paper.py
 """
 
 from __future__ import annotations
 
+import importlib.util
+import json
 import os
 import sys
+import urllib.request
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "skills" / "read-scientific-papers"))
+SKILL = Path(__file__).resolve().parent.parent / "skills" / "read-scientific-papers"
+sys.path.insert(0, str(SKILL))
 
-from fetch_paper import (
-    citation_meta,
-    classify,
-    fetch_paper,
-    parse_ids,
-    xml_to_text,
-)
+import _papers  # noqa: E402
+import fetch_paper  # noqa: E402
+import search_papers  # noqa: E402
+import sections  # noqa: E402
+import unread_report  # noqa: E402
+from _papers import is_challenge, page_meta, parse_ids, xml_to_text  # noqa: E402
+
+os.environ["PAPER_LOG"] = "0"
 
 
-@pytest.mark.parametrize("raw, field, value", [
+# ---------------------------------------------------------------- offline
+
+@pytest.mark.parametrize(("raw", "field", "value"), [
     ("https://arxiv.org/abs/1706.03762v7", "arxiv", "1706.03762"),
     ("https://arxiv.org/pdf/1706.03762", "arxiv", "1706.03762"),
     ("hep-th/9711200", "arxiv", "hep-th/9711200"),
@@ -40,57 +49,184 @@ def test_parse_ids(raw: str, field: str, value: str) -> None:
     assert getattr(parse_ids(raw), field) == value
 
 
-def test_classify_boundaries() -> None:
-    assert classify("word " * 1500) == "FULL_TEXT"
-    assert classify("word " * 1499) == "PARTIAL"
-    assert classify("Just a moment... Enable JavaScript and cookies to continue") == "BLOCKED"
+def test_challenge_pages_are_recognized() -> None:
+    assert is_challenge("<title>Just a moment...</title>")
+    assert is_challenge("<title>Making sure you&#39;re not a bot!</title>")  # Anubis (DBLP, HAL)
+    assert not is_challenge("<h1>Results</h1><p>The challenge of program repair is ...</p>")
 
 
-def test_citation_meta_both_attribute_orders() -> None:
-    html = ('<meta name="citation_pdf_url" content="/x.pdf">'
-            '<meta content="10.1/abc" name="citation_doi">')
-    assert citation_meta(html) == {"citation_pdf_url": "/x.pdf", "citation_doi": "10.1/abc"}
+def test_full_text_needs_a_body_section() -> None:
+    body = "word " * 1600
+    assert _papers.is_full_text(f"# T\n\n## 1 Introduction\n\n{body}\n\n## 5 Conclusion\n\nend")
+    assert _papers.is_full_text(f"Abstract\n{body}\n3 Results\nmore")  # pdftotext layout
+    assert not _papers.is_full_text(f"## Abstract\n\n{body}\n\n## Recommended publications")  # landing page
+    assert not _papers.is_full_text(f"## Abstract\n\nNo full-text available\n\n## Results\n\n{body}")
+    assert not _papers.is_full_text("## Introduction\n\nshort\n\n## Conclusion")
+    assert _papers.is_full_text(f"1 EINLEITUNG\n{body}\n4 ERGEBNISSE", html=False)  # a PDF in German
 
 
-def test_xml_to_text_drops_references() -> None:
-    xml = (b"<article><front><article-title>T</article-title></front><body><p>Body text.</p></body>"
+def test_page_meta_both_attribute_orders() -> None:
+    html = '<meta name="citation_pdf_url" content="/x.pdf"><meta content="10.1/abc" name="citation_doi">'
+    assert page_meta(html) == {"citation_pdf_url": "/x.pdf", "citation_doi": "10.1/abc"}
+
+
+def test_xml_to_text_headings_and_no_references() -> None:
+    xml = (b"<article><front><article-title>T</article-title><abstract><p>Abs.</p></abstract></front>"
+           b"<body><sec><title>Results</title><p>Body text.</p>"
+           b"<fig><label>Fig 1</label><caption><title>A chart</title></caption></fig></sec></body>"
            b"<back><ref-list><p>Ref entry</p></ref-list></back></article>")
     text = xml_to_text(xml)
-    assert "Body text." in text and "Ref entry" not in text
+    assert "# T" in text and "## Abstract" in text and "## Results" in text and "Body text." in text
+    assert "Ref entry" not in text and "## A chart" not in text and "[fig] Fig 1 A chart" in text
 
+
+def test_html_headings_become_markdown() -> None:
+    text = _papers.html_to_text("<h2>2 Background</h2><p>Text.</p><script>x()</script>")
+    assert "## 2 Background" in text and "x()" not in text
+
+
+def test_sections_markdown(tmp_path: Path) -> None:
+    f = tmp_path / "p.txt"
+    f.write_text("# Title\n\n## 1 Introduction\n\nintro words\n\n### 1.1 Scope\n\nscope\n\n## 2 Method\n\nmethod\n")
+    secs = sections.find_sections(f.read_text().splitlines())
+    assert [s.title for s in secs] == ["Title", "Introduction", "Scope", "Method"]
+    assert [s.number for s in secs][1:] == ["1", "1.1", "2"]
+
+
+def test_sections_pdf_numbering_must_increase(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    f = tmp_path / "p.txt"
+    f.write_text("Abstract\nabs\n1 Introduction\nintro\n4 Transfer defect learning (Nam)\nlist item\n"
+                 "2 Approach\nmore\n2.1 Design\nd\n3 Conclusion\nend\nReferences\n[1] x\n")
+    assert [s.title for s in sections.find_sections(f.read_text().splitlines())] == \
+        ["Abstract", "Introduction", "Approach", "Design", "Conclusion", "References"]
+    assert sections.main([str(f), "-s", "2"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["2 Approach", "more", "2.1 Design", "d"]
+
+
+def test_unread_report(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    log = tmp_path / "log.jsonl"
+    rows = [
+        {"ts": "2026-12-17T10:00:00+00:00", "input": "a", "host": "h1", "mode": "full_text", "status": "NOTHING",
+         "route": "", "attempts": [{"route": "direct", "outcome": "BLOCKED", "note": "HTTP 403"}]},
+        {"ts": "2026-12-17T10:01:00+00:00", "input": "b", "host": "h2", "mode": "full_text", "status": "PARTIAL",
+         "route": "direct", "attempts": []},
+        {"ts": "2026-12-17T10:02:00+00:00", "input": "b", "host": "h2", "mode": "full_text", "status": "FULL_TEXT",
+         "route": "x", "via": "cffi:safari184", "attempts": []},
+    ]
+    log.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    monkeypatch.setattr(unread_report, "LOG_FILE", log)
+    unread_report.main(["--json"])
+    out = json.loads(capsys.readouterr().out)
+    assert [r["input"] for r in out] == ["a"]  # b was read on its retry
+    assert "BLOCKED HTTP 403" in out[0]["reason"]
+    unread_report.main(["--hosts", "--json"])
+    hosts = json.loads(capsys.readouterr().out)
+    assert hosts["h2"]["worked"] == {"x (cffi:safari184)": 1} and hosts["h1"]["failed"] == 1
+
+
+def test_unread_report_silent_without_failures(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                               capsys: pytest.CaptureFixture[str]) -> None:
+    monkeypatch.setattr(unread_report, "LOG_FILE", tmp_path / "none.jsonl")
+    assert unread_report.main([]) == 0
+    assert capsys.readouterr().out == ""
+
+
+# ---------------------------------------------------------------- network
 
 network = pytest.mark.skipif(os.environ.get("WEBFETCH_NETWORK") != "1", reason="set WEBFETCH_NETWORK=1")
+needs_cffi = pytest.mark.skipif(importlib.util.find_spec("curl_cffi") is None, reason="curl_cffi not installed")
 
 
-# Papers of the matrix whose host the agents' web-fetch tools could not read in full,
-# and that a plain HTTP client reaches through the route named here (measured 2026-12-17).
+def _solver_up() -> bool:
+    for endpoint in _papers.SOLVERS:
+        try:
+            urllib.request.urlopen(endpoint.removesuffix("/v1"), timeout=3)
+            return True
+        except OSError:
+            continue
+    return False
+
+
+needs_solver = pytest.mark.skipif(not _solver_up(), reason="no FlareSolverr-compatible solver running")
+
+
+# Papers whose host the agents' web-fetch tools could not read in full, read here through the open
+# route named (measured 2026-12-17).
 @network
-@pytest.mark.parametrize("paper, route", [
+@pytest.mark.parametrize(("paper", "route"), [
     ("https://arxiv.org/abs/1706.03762", "arxiv-html"),
     ("hep-th/9711200", "arxiv-pdf"),  # boundary: no HTML rendering, falls back to the PDF
     ("https://www.biorxiv.org/content/10.1101/2020.02.07.937862v1.full", "biorxiv-jats"),
     ("https://www.medrxiv.org/content/10.1101/2020.04.09.20059360v1.full", "medrxiv-jats"),
-    ("https://zenodo.org/records/8355191", "zenodo-api"),
+    # Zenodo rate-limits a machine after many requests ("unusual traffic"): the Wayback copy then serves
+    ("https://zenodo.org/records/8355191", ("zenodo-api", "zenodo-api>wayback")),
     ("https://osf.io/preprints/socarxiv/hcnfg", "osf-download"),
     ("https://psyarxiv.com/tgzdk/", "osf-download"),
     ("https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7386622/", ("europepmc-xml", "ncbi-efetch")),
     ("https://peerj.com/articles/13500/", ("europepmc-xml", "ncbi-efetch")),
-    ("https://eartharxiv.org/repository/view/5000/", "direct"),
+    ("https://eartharxiv.org/repository/view/5000/", "direct>citation-pdf"),
     ("https://kth.diva-portal.org/smash/get/diva2:1953484/FULLTEXT01.pdf", "direct"),
 ])
-def test_full_text_routes(paper: str, route: str | tuple[str, ...]) -> None:
-    res = fetch_paper(paper)
+def test_full_text_open_routes(paper: str, route: str | tuple[str, ...]) -> None:
+    res = fetch_paper.fetch_full_text(paper, bypass=False)
     assert res.status == "FULL_TEXT", res.attempts
     assert res.route in ((route,) if isinstance(route, str) else route)
 
 
-# Known negatives: blocked hosts with no open copy elsewhere. The tool must say so, not invent text.
 @network
-@pytest.mark.parametrize("paper", [
-    "https://dl.acm.org/doi/10.1145/1294261.1294281",
-    "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4573321",
-])
-def test_blocked_hosts_report_nothing(paper: str) -> None:
-    res = fetch_paper(paper)
-    assert res.status == "NOTHING" and not res.text
+@needs_cffi
+def test_curl_cffi_gets_the_medrxiv_pdf() -> None:
+    tries = _papers.get("https://www.medrxiv.org/content/10.1101/2020.04.09.20059360v1.full.pdf", bypass=True)
+    assert tries[0].code == 403  # a plain client is refused
+    assert tries[-1].ok and tries[-1].via.startswith("cffi:") and tries[-1].body[:5] == b"%PDF-"
+
+
+@network
+@needs_cffi
+@needs_solver
+def test_full_text_solver_cookies_get_the_philarchive_pdf() -> None:
+    res = fetch_paper.fetch_full_text("https://philarchive.org/rec/DUSWLH")
+    assert res.status == "FULL_TEXT", res.attempts
+    assert res.via.split(" > ")[-1].startswith("solver-cookies:")
+
+
+@network
+def test_wayback_raw_capture_of_a_blocked_pdf() -> None:
+    url = "https://www.biorxiv.org/content/10.1101/2020.02.07.937862v1.full.pdf"
+    archived = fetch_paper.wayback_url(url)
+    assert archived.startswith("https://web.archive.org/web/") and archived.endswith("id_/" + url)
+    r = _papers.get(archived)[-1]  # served gzip-encoded even unasked: get() decompresses it
+    assert r.ok and r.body[:5] == b"%PDF-" and _papers.is_full_text(_papers.to_text(r))
+    assert fetch_paper.wayback_url("https://archive.org/download/x/y.pdf") == ""  # not indexed by CDX
+
+
+@network
+def test_no_bypass_reports_blocked_without_text() -> None:
+    res = fetch_paper.fetch_full_text("https://dl.acm.org/doi/10.1145/1294261.1294281", bypass=False)
+    assert res.status != "FULL_TEXT"
     assert any(a.outcome == "BLOCKED" for a in res.attempts)
+
+
+@network
+@pytest.mark.parametrize(("paper", "route"), [
+    ("1706.03762", "arxiv-api"),
+    ("10.1145/1294261.1294281", ("europepmc", "openalex")),  # a closed ACM paper still has its abstract
+    ("https://peerj.com/articles/13500/", ("europepmc", "openalex")),
+])
+def test_abstract(paper: str, route: str | tuple[str, ...]) -> None:
+    res = fetch_paper.fetch_abstract(paper, bypass=False)
+    assert res.status == "ABSTRACT", res.attempts
+    assert res.route in ((route,) if isinstance(route, str) else route)
+    assert 40 <= len(res.text.split()) < 1000
+
+
+@network
+def test_search_openalex_finds_a_known_paper() -> None:
+    hits = search_papers.openalex("attention is all you need", 5, None, False, "relevance")
+    assert any(h["arxiv"] == "1706.03762" or "attention is all you need" in (h["title"] or "").lower() for h in hits)
+
+
+@network
+def test_search_arxiv_requires_every_term() -> None:
+    hits = search_papers.arxiv('"program repair"', 5, None, False, "relevance")
+    assert hits and all(h["arxiv"] for h in hits)

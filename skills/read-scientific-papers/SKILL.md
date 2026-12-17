@@ -1,73 +1,131 @@
 ---
 name: read-scientific-papers
-description: Read the full text of a scientific paper from its URL, DOI, arXiv id or PMCID, when an agent's built-in web fetch returns an error, a bot challenge, or only the abstract. Use it before summarizing, citing, quoting or reviewing a paper, for literature search and related work, and whenever a fetch of arXiv, bioRxiv, medRxiv, Zenodo, OSF, PsyArXiv, PubMed Central, Europe PMC, PeerJ, HAL, SSRN, ACM DL, IEEE Xplore or another scholarly host fails.
+description: Search for scientific papers, read their abstracts, get their full text past fetch failures and bot protection, read them section by section, and report the papers that could not be read. Use for literature search, related work, systematic reviews, and before summarizing, citing, quoting or judging any paper; and whenever a fetch of arXiv, bioRxiv, medRxiv, PubMed Central, Zenodo, OSF, SSRN, PhilArchive, ChemRxiv, HAL, ACM DL, IEEE Xplore or another scholarly host returns an error, a challenge page or only the abstract.
 ---
 
 # Read scientific papers
 
-A built-in web fetch tool reads the full text of a paper on few hosts. On the
+An agent's built-in web fetch reads few paper hosts. On the
 [webfetch-papers](https://github.com/monperrus/webfetch-papers) matrix (52 URLs, 31 platforms, December 2026),
-Claude's and Codex's web tools each got the paper body for only 10 URLs. Most failures come from
-bot protection and JavaScript delivery, not from paywalls. A coding agent with a shell does better:
-the same papers are reachable through the hosts' own APIs and file endpoints, with a plain HTTP client.
+Claude's and Codex's web tools each got the paper body for only 10 URLs. The failures come from bot
+protection and JavaScript delivery, not from paywalls. With a shell, use the scripts of this skill
+instead: they call the hosts' APIs, and escalate past blocks when needed.
 
-## Rules
+The scripts are in this skill's directory (`$SKILL` below). Python 3.10+; `pdftotext` (poppler-utils)
+for PDFs; `curl_cffi` (`pip install curl_cffi`) for browser impersonation; optionally a Cloudflare solver.
 
-1. **Read the body, not the abstract.** Never summarize, quote or judge a paper from its abstract or
-   landing page as if you had read it. If you only got the abstract, say so.
-2. **Use the helper first.** It tries the routes below in order and stops at the first full text:
+The five steps, in order:
+
+## 1. Search for papers
+
+```bash
+python3 $SKILL/search_papers.py "automated program repair" -n 20 [--from-year 2020] [--oa] [--sort cited|date] [--json]
+python3 $SKILL/search_papers.py "large language model repair" --source arxiv --sort date   # newest preprints
+python3 $SKILL/search_papers.py "second stage of labour" --source europepmc               # life sciences
+```
+
+- OpenAlex (default) covers every field, with venue, citation count, DOI, arXiv id and an open-access
+  link. Search with several phrasings: the index matches words, not meaning.
+- Follow citations both ways for a review: the references of a key paper (OpenAlex `referenced_works`)
+  and the papers citing it (`https://api.openalex.org/works?filter=cites:<OpenAlex id>`).
+- DBLP and Google Scholar challenge scripts (Anubis, CAPTCHA); Semantic Scholar's API answers 429
+  without an API key. Do not rely on them.
+- Keep the DOI or arXiv id of every hit: the next steps take it.
+
+## 2. Read the abstract
+
+```bash
+python3 $SKILL/fetch_paper.py --abstract <doi | arXiv id | PMCID | URL>
+```
+
+Sources, in order: arXiv API, Europe PMC, OpenAlex (it has the abstract even for closed papers, e.g.
+ACM DL), Crossref, then the landing page's `citation_abstract`/`description` meta or its "Abstract" paragraph.
+Use abstracts to triage search hits. An abstract is not the paper: never present a claim from it as a
+finding you read in the body.
+
+## 3. Read the full text
+
+```bash
+python3 $SKILL/fetch_paper.py <doi | arXiv id | PMCID | URL> -o /tmp/paper.txt --json
+```
+
+Exit 0 = full text in the file; 3 = only partial text (abstract, landing page); 4 = nothing.
+The JSON lists every route and tier tried. Two passes:
+
+**Open routes first**, with a plain client. Every request tries the tool User-Agent
+`read-scientific-papers/1.0 (+url)` first (eLife and the APIs serve it, and refuse browser strings),
+then a browser `User-Agent` (DIVA refuses the tool string).
+
+- arXiv: `arxiv.org/html/<id>` (structured HTML), else `arxiv.org/pdf/<id>`; DOI `10.48550/arXiv.<id>` is an arXiv id.
+- bioRxiv, medRxiv: `api.biorxiv.org/details/{biorxiv|medrxiv}/<doi>` gives the JATS XML of the full text.
+- PubMed Central and journals deposited there (PeerJ, PLOS...): DOI to PMCID with the NCBI id converter, then
+  Europe PMC `rest/<PMCID>/fullTextXML`, else NCBI `efetch.fcgi?db=pmc`. The PMC web page serves a CAPTCHA to scripts.
+- Zenodo: `zenodo.org/api/records/<id>` then the file's `links.self` (the `?download=1` link fails).
+- OSF, PsyArXiv, SocArXiv: `osf.io/download/<id>/`. figshare: `api.figshare.com/v2/articles/<id>`.
+- Any DOI: OpenAlex open-access locations (often an arXiv or repository copy).
+- Any landing page: its `citation_pdf_url` and `citation_doi` meta tags; a landing page counts only if its PDF does not read.
+- **Wayback Machine**, for every URL that refused: the latest 200 capture from the CDX API
+  (`web.archive.org/cdx/search/cdx?url=<url>&filter=statuscode:200`), fetched raw as
+  `web.archive.org/web/<timestamp>id_/<url>`. It holds the body for bioRxiv and medRxiv pages, Zenodo
+  PDFs, figshare and PeerJ. Agents' own fetch tools cannot open web.archive.org; a script can. Captures
+  can be JavaScript shells (IEEE Xplore), so the full-text check still applies.
+
+**Then escalate on the URLs that refused**, one tier at a time, stopping at the first that answers:
+
+1. **curl_cffi browser impersonation** (TLS and HTTP/2 fingerprint, not only the User-Agent), profiles
+   `safari184`, `chrome131`, `firefox133`. Measured 2026-12-17: `safari184` gets the medRxiv PDF,
+   which refuses a plain client; it got the ACM DL PDF once, then ACM challenged every profile.
+2. **Cloudflare solver.** A headless browser behind a FlareSolverr-compatible API solves the JavaScript
+   challenge; the script then replays its `cf_clearance` cookie and User-Agent with curl_cffi to get the
+   PDF bytes (the solver alone returns the browser's PDF viewer, not the file). This gets PhilArchive's
+   PDF, and SSRN's and ChemRxiv's landing pages (abstract, not the PDF). Start a solver (Byparr passes more challenges than FlareSolverr):
    ```bash
-   python3 <this skill's dir>/fetch_paper.py "<url | doi | arXiv id | PMCID>" -o /tmp/paper.txt --json
+   docker run -d --rm --name byparr -p 8192:8191 ghcr.io/thephaseless/byparr:latest
+   docker run -d --rm --name flaresolverr -p 8191:8191 ghcr.io/flaresolverr/flaresolverr:latest
    ```
-   Exit 0 = full text in the file, 3 = only partial text (abstract), 4 = nothing readable.
-   The JSON report lists every route tried and its outcome (`FULL_TEXT`, `PARTIAL`, `BLOCKED`, `ERROR`).
-   It needs Python 3.10+ and `pdftotext` (poppler-utils) for PDFs.
-3. **Read the file in parts.** A paper is 5k to 20k words: `grep -n` for section headings
-   (Introduction, Method, Results, Discussion, Conclusion), then read the sections you need. This also
-   avoids the context overflow that a single fetch of a long PDF causes.
-4. **Never get past a block.** No CAPTCHA solvers, no headless browsers to pass a Cloudflare challenge,
-   no TLS fingerprint impersonation, no login cookies. A block is the host's decision; look for another
-   open copy instead.
-5. **Report coverage.** When a paper stays unreadable, name it and the reason (blocked host, no open copy)
-   in your answer. In a literature review, list the papers you could not read: the review is incomplete
-   without them.
+   The script tries `localhost:8192` then `localhost:8191` (`PAPER_SOLVERS` overrides). Solvers are
+   flaky: the same URL can pass and time out on successive runs, so retry once.
 
-## Routes, by host
+`--no-bypass` stops after the open routes. Fetch one paper at a time: the bypass tiers are for reading
+a paper, not for crawling a site. Still blocked after all tiers (measured: ResearchGate, IEEE Xplore,
+the ChemRxiv and SSRN PDFs, DBLP's Anubis): search an open copy by title (step 1, `--oa`, or
+`--source arxiv`), then the authors' home pages.
 
-Measured with a plain HTTP client on 2026-12-17 (`tests/test_fetch_paper.py` in the repository rechecks them).
+Check what you got: HTTP 200 can still be a challenge page, a JavaScript shell or the abstract page.
+The script counts full text only with 1500+ words, and for an HTML page also a section heading
+after the introduction (Method, Results, Evaluation, Discussion or Conclusion), so a long landing page (ResearchGate's "No
+full-text available" page has 11k words of recommendations) is not mistaken for the paper.
 
-- **arXiv**: `https://arxiv.org/html/<id>` (structured HTML, best), else `https://arxiv.org/pdf/<id>`.
-  Old papers have no HTML. The DOI `10.48550/arXiv.<id>` is an arXiv id.
-- **bioRxiv, medRxiv**: the landing page is blocked; `https://api.biorxiv.org/details/{biorxiv|medrxiv}/<doi>`
-  gives a `jatsxml` URL with the full text as XML.
-- **PubMed Central, PeerJ and other journals deposited in PMC**: find the PMCID (from the URL, or
-  the DOI through `https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/?ids=<doi>&format=json`), then
-  `https://www.ebi.ac.uk/europepmc/webservices/rest/<PMCID>/fullTextXML`, else
-  `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=<number>`. The PMC web page itself
-  serves a CAPTCHA to scripts.
-- **Zenodo**: `https://zenodo.org/api/records/<id>` lists the files; fetch `links.self` (`.../content`).
-  The `?download=1` link fails.
-- **OSF, PsyArXiv, SocArXiv**: `https://osf.io/download/<5-char id>/` returns the PDF.
-- **figshare**: `https://api.figshare.com/v2/articles/<id>` gives `files[].download_url`.
-- **Any landing page that loads**: its `<meta name="citation_pdf_url">` and `citation_doi` tags point
-  to the PDF and the DOI.
-- **Any DOI**: `https://api.openalex.org/works/doi:<doi>` lists open-access copies (`best_oa_location`,
-  `locations[].pdf_url`), often on arXiv or an institutional repository.
-- **Direct PDFs that work**: ACL Anthology, NeurIPS proceedings, EarthArXiv, DIVA, Internet Archive,
-  PREPRINTS.org, F1000Research pages.
+## 4. Read the text one section at a time
 
-## Hosts that block scripts
+```bash
+python3 $SKILL/sections.py /tmp/paper.txt              # line, words, heading
+python3 $SKILL/sections.py /tmp/paper.txt -s conclusion
+python3 $SKILL/sections.py /tmp/paper.txt -s 3.2
+```
 
-ACM Digital Library, IEEE Xplore, SSRN, ChemRxiv, TechRxiv, PhilArchive, OpenReview PDFs, HAL documents,
-ResearchGate and Semantic Scholar's reader answer 403, 418 or a JavaScript challenge. For a paper there:
+A paper is 5k to 20k words; reading it whole floods the context and drowns the part you need.
+List the sections, then read the ones the question needs: Abstract and Introduction for the claim,
+Method or Evaluation for how it was shown, Results for the numbers, Threats to Validity or Limitations
+for the caveats, Conclusion for the summary. Text from HTML and XML carries markdown headings; text
+from a PDF is split by numbered headings and usual section names. If the list looks wrong (a PDF with
+an odd layout), fall back to `grep -n` on the heading words and `sed -n 'A,Bp'`.
 
-1. Look for another copy: OpenAlex locations for the DOI, an arXiv search by title
-   (`https://export.arxiv.org/api/query?search_query=ti:"<title>"`), the authors' home page.
-2. If there is none, report the paper as unread. Do not fall back to the abstract silently.
+## 5. Report the papers that could not be read
 
-## Pitfalls
+Every `fetch_paper.py` run is logged to `~/.local/state/read-scientific-papers/fetch-log.jsonl`
+(`PAPER_LOG=0` to skip).
 
-- HTTP 200 does not mean full text. It can be a challenge page, a JavaScript shell or the abstract page.
-  Check the word count and look for a Methods or Conclusion section.
-- A landing page is not the paper. Follow its PDF link or full-text XML.
-- A figshare or Zenodo record can hold several files. Pick the paper, not the supplementary material.
+```bash
+python3 $SKILL/unread_report.py --since 2026-12-17   # papers not read in full, with the reason
+python3 $SKILL/unread_report.py --hosts              # per host: runs, reads, failures, the route that worked
+```
+
+1. **To the user.** End any answer that rests on papers with the list of the papers you could not read
+   in full, and why (blocked host, no open copy, abstract only). Say which claims rest on abstracts
+   only. A literature review is incomplete without that list.
+2. **To improve this skill.** The log is the skill's feedback loop. When a host keeps failing, or you read
+   a paper by hand through a route the script did not try, add that route to `fetch_paper.py` (a new
+   `r_<host>` function in `ROUTES`), with a network test in the repository's `tests/test_fetch_paper.py`
+   that reads a real paper through it, and update this file. When a host's measured tier changes (a
+   profile stops working), update the numbers above in the same change.

@@ -1,0 +1,352 @@
+"""Shared layer of the read-scientific-papers scripts: HTTP with escalation, text extraction, identifiers, log."""
+from __future__ import annotations
+
+import datetime as dt
+import gzip
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass
+from html.parser import HTMLParser
+from pathlib import Path
+from typing import ClassVar
+
+# A tool User-Agent first: some hosts (eLife, the APIs) serve it and refuse browser strings.
+UA_TOOL = "read-scientific-papers/1.0 (+https://github.com/monperrus/webfetch-papers)"
+UA_BROWSER = "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0"
+# Measured 2026-12-17: safari184 gets the ACM DL PDF, chrome131 the medRxiv PDF, firefox133 Zenodo.
+CFFI_PROFILES = ("safari184", "chrome131", "firefox133")
+# FlareSolverr-compatible solvers (Byparr first: it passes more challenges). Override with PAPER_SOLVERS.
+SOLVERS = os.environ.get("PAPER_SOLVERS", "http://localhost:8192/v1,http://localhost:8191/v1").split(",")
+TIMEOUT = 40
+FULL_TEXT_WORDS = 1500  # below this, a page is an abstract, a stub or a challenge
+CHALLENGE_RE = re.compile(
+    r"just a moment\.\.\.|checking your browser|enable javascript and cookies|verify you are human|"
+    r"making sure you('|&#39;)re not a bot|attention required! \| cloudflare|sorry, you have been blocked|"
+    r"pardon our interruption|recaptcha|are you a robot|unusual traffic|access to this resource has been restricted",
+    re.IGNORECASE,
+)
+LOG_FILE = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local" / "state")) \
+    / "read-scientific-papers" / "fetch-log.jsonl"
+
+
+@dataclass
+class Response:
+    code: int
+    ctype: str
+    body: bytes
+    via: str  # urllib:tool, urllib:browser, cffi:<profile>, solver:<url>, solver-cookies:<profile>
+
+    @property
+    def ok(self) -> bool:
+        return self.code == 200 and not is_challenge(self.body[:6000].decode("utf-8", "replace"))
+
+
+def is_challenge(text: str) -> bool:
+    return bool(CHALLENGE_RE.search(text[:6000]))
+
+
+# ---------------------------------------------------------------- HTTP tiers
+
+def _urllib(url: str, ua: str, accept: str, retries: int = 1) -> Response:
+    req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": accept, "Accept-Encoding": "gzip"})
+    via = "urllib:tool" if ua == UA_TOOL else "urllib:browser"
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+            body = resp.read()
+            if resp.headers.get("Content-Encoding") == "gzip":
+                body = gzip.decompress(body)
+            return Response(resp.status, resp.headers.get("Content-Type", ""), body, via)
+    except urllib.error.HTTPError as e:
+        if e.code >= 500 and retries:  # the scholarly APIs fail transiently
+            time.sleep(3)
+            return _urllib(url, ua, accept, retries - 1)
+        return Response(e.code, e.headers.get("Content-Type", "") if e.headers else "", e.read() or b"", via)
+    except (TimeoutError, urllib.error.URLError, ConnectionError) as e:
+        if retries:
+            time.sleep(3)
+            return _urllib(url, ua, accept, retries - 1)
+        return Response(0, "", str(e).encode(), via)
+
+
+def _cffi(url: str, profile: str, cookies: dict | None = None, ua: str | None = None) -> Response | None:
+    try:
+        from curl_cffi import requests as cffi_requests
+    except ImportError:
+        return None
+    try:
+        r = cffi_requests.get(url, impersonate=profile, timeout=TIMEOUT, allow_redirects=True,
+                              cookies=cookies or None, headers={"User-Agent": ua} if ua else None)
+    except Exception as e:  # noqa: BLE001  a TLS or network error is one failed tier, not a crash
+        return Response(0, "", str(e).encode(), f"cffi:{profile}")
+    return Response(r.status_code, r.headers.get("content-type", ""), r.content,
+                    f"{'solver-cookies' if cookies else 'cffi'}:{profile}")
+
+
+def _solver(url: str) -> list[Response]:
+    """Ask a FlareSolverr-compatible solver; then replay its cookies with curl_cffi to get the file bytes."""
+    out: list[Response] = []
+    for endpoint in SOLVERS:
+        req = urllib.request.Request(endpoint, method="POST", headers={"Content-Type": "application/json"},
+                                     data=json.dumps({"cmd": "request.get", "url": url, "maxTimeout": 60000}).encode())
+        try:
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                sol = (json.loads(resp.read()).get("solution")) or {}
+        except (OSError, ValueError):
+            continue  # this solver is not running
+        cookies = {c["name"]: c["value"] for c in sol.get("cookies", [])}
+        final = sol.get("url") or url
+        for profile in CFFI_PROFILES:
+            r = _cffi(final, profile, cookies, sol.get("userAgent"))
+            if r is None:
+                break
+            out.append(r)
+            if r.ok:
+                return out
+        html = (sol.get("response") or "").encode()
+        out.append(Response(int(sol.get("status") or 0), "text/html", html, f"solver:{endpoint}"))
+        if out[-1].ok:
+            return out
+    return out
+
+
+def get(url: str, accept: str = "*/*", bypass: bool = False) -> list[Response]:
+    """Fetch through the tiers until one answers 200 without a challenge. Returns every tier tried.
+
+    Always: the tool User-Agent, then a browser User-Agent (DIVA refuses the first, eLife the second).
+    With bypass: then curl_cffi browser impersonation, and a Cloudflare solver whose cookies are
+    replayed with curl_cffi.
+    """
+    tries = [_urllib(url, UA_TOOL, accept)]
+    if tries[-1].ok or tries[-1].code == 404:
+        return tries
+    tries.append(_urllib(url, UA_BROWSER, accept))
+    if tries[-1].ok or not bypass:
+        return tries
+    for profile in CFFI_PROFILES:
+        r = _cffi(url, profile)
+        if r is None:
+            break
+        tries.append(r)
+        if r.ok:
+            return tries
+    tries.extend(_solver(url))
+    return tries
+
+
+def get_json(url: str) -> dict | list | None:
+    r = get(url, "application/json")[-1]
+    if r.code != 200:
+        return None
+    try:
+        return json.loads(r.body)
+    except ValueError:
+        return None
+
+
+# ---------------------------------------------------------------- text
+
+class _HTMLText(HTMLParser):
+    SKIP: ClassVar[set[str]] = {"script", "style", "nav", "header", "footer", "noscript", "svg", "button", "form"}
+    BLOCK: ClassVar[set[str]] = {"p", "div", "br", "h1", "h2", "h3", "h4", "h5", "li", "section", "tr", "figcaption"}
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.parts: list[str] = []
+        self.depth = 0
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        if tag in self.SKIP:
+            self.depth += 1
+        elif tag in {"h1", "h2", "h3", "h4", "h5"}:  # headings become markdown, for sections.py
+            self.parts.append("\n\n" + "#" * int(tag[1]) + " ")
+        elif tag in self.BLOCK:
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in self.SKIP and self.depth:
+            self.depth -= 1
+        elif tag in {"h1", "h2", "h3", "h4", "h5"}:
+            self.parts.append("\n")
+
+    def handle_data(self, data: str) -> None:
+        if not self.depth:
+            self.parts.append(data)
+
+
+def html_to_text(html: str) -> str:
+    p = _HTMLText()
+    p.feed(html)
+    return tidy("".join(p.parts))
+
+
+def xml_to_text(data: bytes) -> str:
+    """JATS / Europe PMC XML: title, abstract and sections as markdown headings, without the reference list."""
+    root = ET.fromstring(data)
+    for parent in list(root.iter()):
+        for child in list(parent):
+            if child.tag.split("}")[-1] in {"ref-list", "back"}:
+                parent.remove(child)
+    out: list[str] = []
+
+    def walk(elem: ET.Element, depth: int) -> None:
+        name = elem.tag.split("}")[-1]
+        if name == "article-title":
+            out.append("# " + " ".join("".join(elem.itertext()).split()))
+            return
+        if name == "abstract" and not any(c.tag.split("}")[-1] == "title" for c in elem):
+            out.append("## Abstract")
+        if name == "title" and depth:
+            out.append("#" * min(depth + 1, 5) + " " + " ".join("".join(elem.itertext()).split()))
+            return
+        if name == "p":
+            out.append(" ".join("".join(elem.itertext()).split()))
+            return
+        if name in {"fig", "table-wrap", "boxed-text"}:  # a caption, not a section heading
+            out.append(f"[{name}] " + " ".join(" ".join(elem.itertext()).split())[:2000])
+            return
+        for child in elem:
+            walk(child, depth + (1 if name in {"sec", "abstract", "app"} else 0))
+
+    walk(root, 0)
+    return tidy("\n\n".join(x for x in out if x.strip(" #")))
+
+
+def pdf_to_text(data: bytes) -> str:
+    exe = shutil.which("pdftotext")
+    if not exe:
+        raise RuntimeError("pdftotext not found: install poppler-utils")
+    with tempfile.NamedTemporaryFile(suffix=".pdf") as f:
+        f.write(data)
+        f.flush()
+        out = subprocess.run([exe, "-layout", f.name, "-"], capture_output=True, timeout=120, check=False)
+    return tidy(out.stdout.decode("utf-8", "replace"))
+
+
+def tidy(s: str) -> str:
+    s = re.sub(r"[ \t\r\f\v]+\n", "\n", s)
+    return re.sub(r"\n{3,}", "\n\n", s).strip()
+
+
+def to_text(r: Response) -> str:
+    if r.body[:5] == b"%PDF-":
+        return pdf_to_text(r.body)
+    if "xml" in r.ctype and b"<html" not in r.body[:2000].lower():
+        return xml_to_text(r.body)
+    return html_to_text(r.body.decode("utf-8", "replace"))
+
+
+META_RE = re.compile(r"<meta\s+([^>]+)>", re.IGNORECASE)
+ATTR_RE = re.compile(r'(name|property|content)\s*=\s*"([^"]*)"', re.IGNORECASE)
+
+
+def page_meta(html: str) -> dict[str, str]:
+    """`citation_*` (Highwire, for Google Scholar), `dc.*` and `og:*` meta tags of a landing page."""
+    meta: dict[str, str] = {}
+    for m in META_RE.finditer(html):
+        attrs = {k.lower(): v for k, v in ATTR_RE.findall(m.group(1))}
+        key = (attrs.get("name") or attrs.get("property") or "").lower()
+        if key and "content" in attrs and key not in meta:
+            meta[key] = attrs["content"]
+    return meta
+
+
+def words(text: str) -> int:
+    return len(text.split())
+
+
+# A paper body has a section after the introduction; a landing page (ResearchGate, ACM, SSRN) can be
+# long, with recommendations and references, but has none. Measured on the matrix 2026-12-17.
+BODY_HEADING_RE = re.compile(
+    r"^[#\s]*(?:[\dIVX]+(?:\.\d+)*\.?\s+)?(?:materials and )?(?:methods?|methodology|approach|results?|findings|"
+    r"evaluation|experiments?|discussion|conclusions?|concluding remarks|summary and conclusions?)\b.{0,80}$",
+    re.IGNORECASE | re.MULTILINE,
+)
+LANDING_RE = re.compile(r"no full-text available|request full-text|to read the full-text of this research|"
+                        r"purchase this article|access through your institution", re.IGNORECASE)
+
+
+def is_full_text(text: str, html: bool = True) -> bool:
+    """1500+ words; an HTML page also needs an English body heading, since long landing pages are HTML.
+
+    A PDF or JATS file is the paper itself, in any language (a German thesis has "Ergebnisse", not "Results").
+    """
+    if words(text) < FULL_TEXT_WORDS or LANDING_RE.search(text[:20000]):
+        return False
+    return not html or BODY_HEADING_RE.search(text) is not None
+
+
+# ---------------------------------------------------------------- identifiers
+
+ARXIV_RE = re.compile(r"(?:arxiv\.org/(?:abs|pdf|html)/|ar5iv(?:\.labs)?\.arxiv\.org/html/|arxiv:)"
+                      r"([a-z\-]+/\d{7}|\d{4}\.\d{4,5})(v\d+)?", re.IGNORECASE)
+BARE_ARXIV_RE = re.compile(r"^(\d{4}\.\d{4,5}|[a-z\-]+/\d{7})(v\d+)?$", re.IGNORECASE)
+DOI_RE = re.compile(r"(10\.\d{4,9}/[^\s?#\"<>]+)")
+PMC_RE = re.compile(r"(PMC\d+)", re.IGNORECASE)
+# Publishers whose pages block clients but whose URL carries the DOI.
+URL_DOI_PATTERNS = [
+    (re.compile(r"peerj\.com/articles/(\d+)"), "10.7717/peerj.{}"),
+    (re.compile(r"elifesciences\.org/articles/(\d+)"), "10.7554/eLife.{}"),
+    (re.compile(r"journals\.plos\.org/\w+/article\?id=(10\.[^&]+)"), "{}"),
+]
+
+
+@dataclass
+class Ids:
+    raw: str
+    url: str = ""
+    arxiv: str = ""
+    doi: str = ""
+    pmcid: str = ""
+
+
+def parse_ids(s: str) -> Ids:
+    s = s.strip()
+    ids = Ids(raw=s, url=s if s.startswith("http") else "")
+    if m := ARXIV_RE.search(s) or BARE_ARXIV_RE.match(s):
+        ids.arxiv = m.group(1)
+    if m := PMC_RE.search(s):
+        ids.pmcid = m.group(1).upper()
+    for pat, tpl in URL_DOI_PATTERNS:
+        if m := pat.search(s):
+            ids.doi = tpl.format(urllib.parse.unquote(m.group(1)))
+    if not ids.doi and (m := DOI_RE.search(urllib.parse.unquote(s))):
+        doi = m.group(1).rstrip(".")
+        if doi.startswith("10.1101/"):
+            doi = re.sub(r"(v\d+)?(\.full(\.pdf)?)?$", "", doi)
+        ids.doi = doi
+    if ids.doi.lower().startswith("10.48550/arxiv."):
+        ids.arxiv = ids.arxiv or ids.doi[len("10.48550/arxiv."):]
+    return ids
+
+
+def host_of(s: str) -> str:
+    ids = parse_ids(s)
+    if ids.url:
+        return urllib.parse.urlparse(ids.url).netloc.removeprefix("www.")
+    if ids.arxiv:
+        return "arxiv.org"
+    return f"doi:{ids.doi.split('/')[0]}" if ids.doi else "unknown"
+
+
+# ---------------------------------------------------------------- log
+
+def log_run(entry: dict) -> None:
+    """Append one run to the fetch log that unread_report.py reads. PAPER_LOG=0 turns it off."""
+    if os.environ.get("PAPER_LOG") == "0":
+        return
+    entry = {"ts": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"), **entry}
+    try:
+        LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+        with LOG_FILE.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(entry) + "\n")
+    except OSError:
+        pass  # a read-only home must not stop the reading
