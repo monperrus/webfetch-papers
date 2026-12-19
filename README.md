@@ -305,7 +305,7 @@ each with a script:
    tells which hosts to add routes for.
 
 ```bash
-python3 skills/read-scientific-papers/fetch_paper.py https://www.biorxiv.org/content/10.1101/2020.02.07.937862v1.full -o paper.txt
+uv run skills/read-scientific-papers/fetch_paper.py https://www.biorxiv.org/content/10.1101/2020.02.07.937862v1.full -o paper.txt
 python3 skills/read-scientific-papers/sections.py paper.txt -s discussion
 ```
 

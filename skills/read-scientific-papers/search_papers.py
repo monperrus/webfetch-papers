@@ -29,6 +29,8 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # `python -I` leaves the script's dir out
+
 from _papers import UA_TOOL, get, get_json
 
 ATOM = "{http://www.w3.org/2005/Atom}"
@@ -110,7 +112,7 @@ def s2_key() -> str:
         try:
             if key := keyring.get_password(service, name):
                 return key
-        except Exception:  # noqa: BLE001, S112  no keyring backend: try the next, then go anonymous
+        except Exception:   # noqa: BLE001, S112  no keyring backend: try the next, then go anonymous
             continue
     return ""
 

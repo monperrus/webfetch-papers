@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.error
@@ -22,8 +23,16 @@ from typing import ClassVar
 # A tool User-Agent first: some hosts (eLife, the APIs) serve it and refuse browser strings.
 UA_TOOL = "read-scientific-papers/1.0 (+https://github.com/monperrus/webfetch-papers)"
 UA_BROWSER = "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0"
-# Measured 2026-12-17: safari184 gets the ACM DL PDF, chrome131 the medRxiv PDF, firefox133 Zenodo.
+# Measured 2026-12-19: safari184 gets the ACM DL and medRxiv PDFs; 2026-12-17: firefox133 Zenodo.
 CFFI_PROFILES = ("safari184", "chrome131", "firefox133")
+# Hosts where only some profiles ever pass: the others would only spend the rounds. dl.acm.org lets
+# safari184 through about 1 in 3 times and never chrome124 or chrome131 (2026-12-17, 2026-12-19).
+HOST_PROFILES = {"dl.acm.org": ("safari184",)}
+
+
+def cffi_profiles(url: str) -> tuple[str, ...]:
+    return HOST_PROFILES.get(urllib.parse.urlparse(url).netloc.lower(), CFFI_PROFILES)
+
 # FlareSolverr-compatible solvers (Byparr first: it passes more challenges). Override with PAPER_SOLVERS.
 SOLVERS = os.environ.get("PAPER_SOLVERS", "http://localhost:8192/v1,http://localhost:8191/v1").split(",")
 TIMEOUT = 40
@@ -83,11 +92,18 @@ def _urllib(url: str, ua: str, accept: str, retries: int = 1) -> Response:
 _SESSIONS: dict[tuple[str, str], object] = {}
 
 
+_WARNED: set[str] = set()
+
+
 def _cffi(url: str, profile: str, cookies: dict | None = None, ua: str | None = None,
           referer: str | None = None) -> Response | None:
     try:
         from curl_cffi import requests as cffi_requests
     except ImportError:
+        if "cffi" not in _WARNED:  # said once: without it the bypass tier silently did nothing
+            _WARNED.add("cffi")
+            print("warning: curl_cffi is not installed: browser impersonation skipped "
+                  "(run the script with `uv run`, which installs it)", file=sys.stderr)
         return None
     host = urllib.parse.urlparse(url).netloc
     sess = _SESSIONS.get((host, profile))
@@ -117,7 +133,7 @@ def _solver(url: str) -> list[Response]:
             continue  # this solver is not running
         cookies = {c["name"]: c["value"] for c in sol.get("cookies", [])}
         final = sol.get("url") or url
-        for profile in CFFI_PROFILES:
+        for profile in cffi_profiles(final):
             r = _cffi(final, profile, cookies, sol.get("userAgent"))
             if r is None:
                 break
@@ -150,7 +166,7 @@ def get(url: str, accept: str = "*/*", bypass: bool = False, referer: str | None
     for rnd in range(CFFI_ROUNDS):
         if rnd:
             time.sleep(6)
-        for profile in CFFI_PROFILES:
+        for profile in cffi_profiles(url):
             r = _cffi(url, profile, referer=referer)
             if r is None:
                 break
@@ -209,6 +225,51 @@ def html_to_text(html: str) -> str:
     return tidy("".join(p.parts))
 
 
+class _ArticleBody(_HTMLText):
+    """Text of the elements a publisher marks as the article body (schema.org `articleBody`, as Atypon
+    sites like ACM DL do) and of its bibliography (`role="doc-bibliography"`); nothing else of the page."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.open: list[list] = []  # [tag, nesting depth of that tag] of each marked element we are in
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        a = dict(attrs)
+        for frame in self.open:
+            if frame[0] == tag:
+                frame[1] += 1
+        if "articleBody" in (a.get("property"), a.get("itemprop")) or a.get("role") == "doc-bibliography":
+            self.open.append([tag, 1])
+        if self.open:
+            super().handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag: str) -> None:
+        if self.open:
+            super().handle_endtag(tag)
+        for frame in self.open:
+            if frame[0] == tag:
+                frame[1] -= 1
+        self.open = [f for f in self.open if f[1] > 0]
+
+    def handle_data(self, data: str) -> None:
+        if self.open:
+            super().handle_data(data)
+
+
+ARTICLE_BODY_WORDS = 500  # a declared article body this long is the paper, even a short column
+
+
+def article_text(html: str) -> str:
+    """The declared article body of an HTML page (and its bibliography), titled; '' if it declares none."""
+    p = _ArticleBody()
+    p.feed(html)
+    body = tidy("".join(p.parts))
+    if not body:
+        return ""
+    title = page_meta(html).get("citation_title") or page_meta(html).get("dc.title") or ""
+    return f"# {title}\n\n{body}" if title else body
+
+
 def xml_to_text(data: bytes) -> str:
     """JATS / Europe PMC XML: title, abstract and sections as markdown headings, without the reference list."""
     root = ET.fromstring(data)
@@ -249,6 +310,8 @@ def pdf_to_text(data: bytes) -> str:
         f.write(data)
         f.flush()
         out = subprocess.run([exe, "-layout", f.name, "-"], capture_output=True, timeout=120, check=False)
+    if out.returncode:  # a crashed pdftotext prints nothing: an error, not an empty paper
+        raise RuntimeError(f"{exe} exit {out.returncode}: {out.stderr.decode('utf-8', 'replace')[-300:]}")
     return tidy(out.stdout.decode("utf-8", "replace"))
 
 

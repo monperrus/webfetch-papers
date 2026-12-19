@@ -11,6 +11,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import subprocess
 import sys
 import urllib.request
 from pathlib import Path
@@ -63,6 +64,53 @@ def test_full_text_needs_a_body_section() -> None:
     assert not _papers.is_full_text(f"## Abstract\n\nNo full-text available\n\n## Results\n\n{body}")
     assert not _papers.is_full_text("## Introduction\n\nshort\n\n## Conclusion")
     assert _papers.is_full_text(f"1 EINLEITUNG\n{body}\n4 ERGEBNISSE", html=False)  # a PDF in German
+
+
+ATYPON_PAGE = """<html><head><meta name="citation_title" content="A Column"></head><body>
+<nav>ACM is now Open Access</nav><section class="citation-preview">Export Citations</section>
+<section id="bodymatter" property="articleBody"><section id="sec-1"><h2>Costs</h2><p>{body}</p></section>
+<section id="sec-2"><h2>Where to from Here?</h2><p>The end.</p></section></section>
+<section id="sec-recommendations"><h3>Recommendations</h3><p>Another paper</p></section>
+<section role="doc-bibliography"><h2>References</h2><p>1. Ref.</p></section></body></html>"""
+
+
+def test_article_text_keeps_only_the_declared_body() -> None:
+    text = _papers.article_text(ATYPON_PAGE.format(body="word " * 600))
+    assert text.startswith("# A Column") and "## Where to from Here?" in text and "1. Ref." in text
+    assert "Open Access" not in text and "Export Citations" not in text and "Another paper" not in text
+    assert _papers.article_text("<html><p>landing page, no declared body</p></html>") == ""
+
+
+def test_short_declared_body_is_full_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    # a CACM column: about 1800 words in all, no "Results" heading, served as HTML by /doi/pdf
+    page = ATYPON_PAGE.format(body="word " * 600).encode()
+    monkeypatch.setattr(fetch_paper, "get", lambda *a, **k: [_papers.Response(200, "text/html", page, "t")])
+    res = fetch_paper.Result()
+    assert fetch_paper._try("acm-pdf", "https://dl.acm.org/doi/pdf/10.1145/x", True, res)[0] == "FULL_TEXT"
+    page = ATYPON_PAGE.format(body="word " * 100).encode()  # boundary: too short to be a paper
+    assert fetch_paper._try("acm-pdf", "https://dl.acm.org/doi/pdf/10.1145/y", True, res)[0] == "PARTIAL"
+
+
+def test_failed_pdftotext_is_an_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    broken = tmp_path / "pdftotext"
+    broken.write_text("#!/bin/sh\necho 'ModuleNotFoundError' >&2\nexit 1\n")
+    broken.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    with pytest.raises(RuntimeError, match="ModuleNotFoundError"):
+        _papers.pdf_to_text(b"%PDF-1.4")
+
+
+def test_acm_uses_only_safari184() -> None:
+    assert _papers.cffi_profiles("https://dl.acm.org/doi/pdf/10.1145/x") == ("safari184",)
+    assert "chrome131" in _papers.cffi_profiles("https://www.medrxiv.org/content/x.full.pdf")
+
+
+@pytest.mark.parametrize("script", ["fetch_paper.py", "search_papers.py", "unread_report.py", "sections.py"])
+def test_scripts_run_isolated(script: str) -> None:
+    # `python -I` (no script dir on sys.path) is how agents run scripts next to downloaded files
+    out = subprocess.run([sys.executable, "-I", str(SKILL / script), "--help"],
+                         check=False, capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
 
 
 def test_page_meta_both_attribute_orders() -> None:
@@ -247,7 +295,6 @@ def test_wayback_capture_holds_the_full_text(url: str) -> None:
 @network
 @pytest.mark.parametrize("url", [  # hosts that also block the archive's crawler: Save Page Now captured nothing
     "https://papers.ssrn.com/sol3/Delivery.cfm?abstractid=4573321&mirid=1",
-    "https://dl.acm.org/doi/pdf/10.1145/1294261.1294281",
     "https://hal.science/hal-04582397/document",
 ])
 def test_wayback_has_no_capture_of_crawler_blocking_hosts(url: str) -> None:
@@ -256,11 +303,24 @@ def test_wayback_has_no_capture_of_crawler_blocking_hosts(url: str) -> None:
 
 @network
 @needs_cffi
-def test_acm_dl_paper_with_no_open_copy() -> None:
-    # Dynamo has no arXiv, repository or Wayback copy: only the challenged ACM routes remain.
-    res = fetch_paper.fetch_full_text("10.1145/1294261.1294281")
+def test_acm_dl_pdf_through_the_challenge() -> None:
+    # Dynamo's PDF, read from ACM itself: safari184 rounds, then the epdf reader's signed link. (Since
+    # 2026-12-19 the Wayback Machine also holds this PDF, so fetch_full_text reads it there first.)
+    res = fetch_paper.Result()
+    for name, url in fetch_paper.r_acm(parse_ids("10.1145/1294261.1294281")):
+        if fetch_paper._try(name, url, True, res)[0] == "FULL_TEXT":
+            assert res.attempts[-1].via.split(" > ")[-1] == "cffi:safari184"
+            return
+    pytest.fail(str(res.attempts))
+
+
+@network
+@needs_cffi
+def test_acm_html_full_text_without_pdf() -> None:
+    # A CACM column with no PDF: /doi/pdf redirects to /doi/full, the HTML full text (2026-12-19).
+    res = fetch_paper.fetch_full_text("10.1145/3862776")
     assert res.status == "FULL_TEXT", res.attempts
-    assert res.route.startswith(("acm-pdf", "acm-epdf")) and res.source_url.startswith("https://dl.acm.org/")
+    assert "Where to from Here?" in res.text and "Export Citations" not in res.text
 
 
 @network

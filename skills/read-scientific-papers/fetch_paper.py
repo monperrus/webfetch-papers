@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["curl_cffi", "pymupdf"]  # pymupdf: for ~/bin/pdftotext, the column-aware shim
+# ///
 """Fetch the full text, or the abstract, of a scientific paper as plain text.
 
 Give it a URL, a DOI, an arXiv id or a PMCID.
@@ -15,6 +19,8 @@ Abstract (--abstract): arXiv API, Europe PMC, OpenAlex, Crossref, then the landi
 Usage:
   fetch_paper.py ID_OR_URL [-o paper.txt] [--abstract] [--no-bypass] [--json]
 
+Run it with `uv run fetch_paper.py ...`: uv installs curl_cffi from the header above.
+
 Exit codes: 0 got what was asked; 3 got only part (an abstract when the full text was asked); 4 nothing.
 Every run is appended to ~/.local/state/read-scientific-papers/fetch-log.jsonl (PAPER_LOG=0 to skip),
 which unread_report.py summarizes. PDFs need `pdftotext` (poppler-utils); bypass uses `curl_cffi` if installed.
@@ -23,14 +29,19 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 import urllib.parse
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # `python -I` leaves the script's dir out
+
 from _papers import (
+    ARTICLE_BODY_WORDS,
     Ids,
+    article_text,
     get,
     get_json,
     host_of,
@@ -220,6 +231,10 @@ def _try(name: str, url: str, bypass: bool, res: Result) -> tuple[str, str, dict
     meta = page_meta(last.body.decode("utf-8", "replace")) if b"<html" in last.body[:3000].lower() else {}
     is_html = last.body[:5] != b"%PDF-" and not ("xml" in last.ctype and b"<html" not in last.body[:2000].lower())
     outcome = "FULL_TEXT" if is_full_text(text, html=is_html) else "PARTIAL"
+    # A page that marks its article body (ACM DL's HTML full text, also where /doi/pdf redirects when the
+    # paper has no PDF) is the paper, even when shorter than FULL_TEXT_WORDS or without a "Results" heading.
+    if is_html and words(body := article_text(last.body.decode("utf-8", "replace"))) >= ARTICLE_BODY_WORDS:
+        text, outcome = body, "FULL_TEXT"
     res.attempts.append(Attempt(name, url, outcome, via, words(text)))
     return outcome, text, meta
 
