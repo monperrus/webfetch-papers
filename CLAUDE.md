@@ -10,3 +10,14 @@
 - The matrix holds only scholarly paper hosts, each URL pointing to a real paper. Every provider has at
   least one full-text URL (PDF and/or HTML); `pytest tests` enforces it, with the documented exceptions in
   `tests/test_matrix.py` `FULL_TEXT_GAPS`.
+
+## No silent failure
+
+A missing optional dependency or a failed subprocess shows in the output, as an error or a warning,
+never as empty data. Two bugs (2026-12-19, `bc17668`) cost hours of chasing symptoms. Without
+`curl_cffi`, the bypass tier was skipped silently. A crashed `pdftotext` gave empty text, which the
+fetcher reported as a "PARTIAL" paper of 0 words.
+- `subprocess.run(..., check=False)` is followed by a check of `returncode`.
+- `except ImportError` warns on stderr once (see `_papers._cffi`), or raises.
+- A test makes the dependency fail (a broken stub first on PATH, a missing module) and asserts the
+  error, as `tests/test_fetch_paper.py::test_failed_pdftotext_is_an_error` does.
