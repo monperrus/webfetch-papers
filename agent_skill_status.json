@@ -1,0 +1,993 @@
+{
+  "generated_at": "2026-12-21T18:01:09.532885+00:00",
+  "results": [
+    {
+      "provider": "arXiv",
+      "url_label": "abstract page",
+      "url": "https://arxiv.org/abs/2303.08774",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We characterize GPT-4, a large multimodal model with human-level performance on certain difficult professional and academic benchmarks.",
+        "source": "https://arxiv.org/html/2303.08774",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We characterize GPT-4, a large multimodal model with human-level performance on certain difficult professional and academic benchmarks.",
+        "source": "https://arxiv.org/html/2303.08774",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "arXiv",
+      "url_label": "full-text HTML",
+      "url": "https://arxiv.org/html/2303.08774",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We characterize GPT-4, a large multimodal model with human-level performance on certain difficult professional and academic benchmarks.",
+        "source": "https://arxiv.org/html/2303.08774",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We characterize GPT-4, a large multimodal model with human-level performance on certain difficult professional and academic benchmarks.",
+        "source": "https://arxiv.org/html/2303.08774",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "arXiv",
+      "url_label": "PDF",
+      "url": "https://arxiv.org/pdf/2303.08774",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We characterize GPT-4, a large multimodal model with human-level performance on certain difficult professional and academic benchmarks.",
+        "source": "https://arxiv.org/html/2303.08774",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We characterize GPT-4, a large multimodal model with human-level performance on certain difficult professional and academic benchmarks.",
+        "source": "https://arxiv.org/html/2303.08774",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "ar5iv",
+      "url_label": "full-text HTML",
+      "url": "https://ar5iv.labs.arxiv.org/html/1706.03762",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "In this work, we presented the Transformer, the first sequence transduction model based entirely on attention, replacing the recurrent layers most commonly used in encoder-decoder architectures with multi-headed self-attention.",
+        "source": "https://arxiv.org/html/1706.03762",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "In this work, we presented the Transformer, the first sequence transduction model based entirely on attention, replacing the recurrent layers most commonly used in encoder-decoder architectures with multi-headed self-attention.",
+        "source": "https://arxiv.org/html/1706.03762",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "bioRxiv",
+      "url_label": "full-text HTML",
+      "url": "https://www.biorxiv.org/content/10.1101/2021.10.04.463034v2.full",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We have shown that by modifying the AlphaFold architecture to natively handle multimers and training explicitly on oligomeric data, we are able to provide high accuracy predictions for a large fraction of PDB complexes, surpassing the accuracy of inference-only modifications to AlphaFold.",
+        "source": "https://www.biorxiv.org/content/early/2022/03/10/2021.10.04.463034.source.xml",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We have shown that by modifying the AlphaFold architecture to natively handle multimers and training explicitly on oligomeric data, we are able to provide high accuracy predictions for a large fraction of PDB complexes, surpassing the accuracy of inference-only modifications to AlphaFold.",
+        "source": "https://www.biorxiv.org/content/early/2022/03/10/2021.10.04.463034.source.xml",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "bioRxiv",
+      "url_label": "PDF",
+      "url": "https://www.biorxiv.org/content/10.1101/2021.10.04.463034v2.full.pdf",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We have shown that by modifying the AlphaFold architecture to natively handle multimers and training explicitly on oligomeric data, we are able to provide high accuracy predictions for a large fraction of PDB complexes, surpassing the accuracy of inference-only modifications to AlphaFold.",
+        "source": "https://www.biorxiv.org/content/early/2022/03/10/2021.10.04.463034.source.xml",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We have shown that by modifying the AlphaFold architecture to natively handle multimers and training explicitly on oligomeric data, we are able to provide high accuracy predictions for a large fraction of PDB complexes, surpassing the accuracy of inference-only modifications to AlphaFold.",
+        "source": "https://www.biorxiv.org/content/early/2022/03/10/2021.10.04.463034.source.xml",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "medRxiv",
+      "url_label": "full-text HTML",
+      "url": "https://www.medrxiv.org/content/10.1101/2019.12.13.19014902v1.full",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "WRONG",
+        "snippet": "",
+        "source": "https://www.medrxiv.org/content/early/2019/12/15/2019.12.13.19014902.source.xml",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "In summary, we are providing a dataset that will be a valuable asset to the scientific community.",
+        "source": "https://www.medrxiv.org/content/early/2019/12/15/2019.12.13.19014902.source.xml",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "SSRN",
+      "url_label": "abstract page",
+      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4312418",
+      "claude": {
+        "status": "ABSTRACT_ONLY",
+        "check": "",
+        "snippet": "",
+        "source": "https://web.archive.org/web/20261212040609id_/https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4312418",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "OTHER_COPY",
+        "snippet": "In conclusion, artificial intelligence (AI) has the potential to drive innovation and improvement in education in a number of ways.",
+        "source": "https://nuriacarpetaprenentatge.wordpress.com/wp-content/uploads/2024/01/chat-gpt-implications-for-education.pdf",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "SSRN",
+      "url_label": "PDF",
+      "url": "https://papers.ssrn.com/sol3/Delivery.cfm?abstractid=4312418&mirid=1",
+      "claude": {
+        "status": "ABSTRACT_ONLY",
+        "check": "",
+        "snippet": "",
+        "source": "https://api.crossref.org/works/10.2139/ssrn.4312418",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "OTHER_COPY",
+        "snippet": "In conclusion, artificial intelligence (AI) has the potential to drive innovation and improvement in education in a number of ways.",
+        "source": "https://nuriacarpetaprenentatge.wordpress.com/wp-content/uploads/2024/01/chat-gpt-implications-for-education.pdf",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "TechRxiv",
+      "url_label": "abstract page",
+      "url": "https://www.techrxiv.org/doi/full/10.36227/techrxiv.23589741.v8",
+      "claude": {
+        "status": "ABSTRACT_ONLY",
+        "check": "",
+        "snippet": "",
+        "source": "https://papers.ssrn.com/ (SSRN landing page for 'ChatGPT User Experience: Implications for Education', abstract only; techrxiv.org returned HTTP 403 on every tier)",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "BLOCKED",
+        "check": "",
+        "snippet": "",
+        "source": "",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "TechRxiv",
+      "url_label": "PDF",
+      "url": "https://www.techrxiv.org/doi/pdf/10.36227/techrxiv.23589741.v8",
+      "claude": {
+        "status": "ABSTRACT_ONLY",
+        "check": "",
+        "snippet": "",
+        "source": "https://doi.org/10.36227/techrxiv.23589741.v1",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "OTHER_COPY",
+        "snippet": "In this survey, we provided a comprehensive exploration of LLMs, their implications, technical concepts, and practical learning and usage.",
+        "source": "https://web.archive.org/web/20250621182629id_/https://d197for5662m48.cloudfront.net/documents/publicationstatus/244795/preprint_pdf/6edc98f86a37a33855a112edd625b82f.pdf",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "ChemRxiv",
+      "url_label": "abstract page",
+      "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv-2025-bjxvt",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We developed a semi-empirical electronic structure method based on tight-binding (TB) approximations to Kohn-Sham (KS)-density functional theory (DFT).",
+        "source": "https://web.archive.org/web/20250825212445id_/https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/685434533ba0887c335fc974/original/g-x-tb-a-general-purpose-extended-tight-binding-electronic-structure-method-for-the-elements-h-to-lr-z-1-103.pdf",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We developed a semi-empirical electronic structure method based on tight-binding (TB) approximations to Kohn-Sham (KS)-density functional theory (DFT).",
+        "source": "https://web.archive.org/web/20250825212445id_/https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/685434533ba0887c335fc974/original/g-x-tb-a-general-purpose-extended-tight-binding-electronic-structure-method-for-the-elements-h-to-lr-z-1-103.pdf",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "ChemRxiv",
+      "url_label": "PDF",
+      "url": "https://chemrxiv.org/doi/pdf/10.26434/chemrxiv-2025-bjxvt",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We developed a semi-empirical electronic structure method based on tight-binding (TB) approximations to Kohn-Sham (KS)-density functional theory (DFT).",
+        "source": "https://web.archive.org/web/20250825212445id_/https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/685434533ba0887c335fc974/original/g-x-tb-a-general-purpose-extended-tight-binding-electronic-structure-method-for-the-elements-h-to-lr-z-1-103.pdf",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We developed a semi-empirical electronic structure method based on tight-binding (TB) approximations to Kohn-Sham (KS)-density functional theory (DFT).",
+        "source": "https://web.archive.org/web/20250825212445id_/https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/685434533ba0887c335fc974/original/g-x-tb-a-general-purpose-extended-tight-binding-electronic-structure-method-for-the-elements-h-to-lr-z-1-103.pdf",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "PsyArXiv",
+      "url_label": "abstract page",
+      "url": "https://psyarxiv.com/7awm6/",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "UNVERIFIED",
+        "snippet": "",
+        "source": "https://osf.io/download/7awm6/",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "UNVERIFIED",
+        "snippet": "",
+        "source": "https://osf.io/download/7awm6/",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "PsyArXiv",
+      "url_label": "PDF",
+      "url": "https://osf.io/download/7awm6/",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "UNVERIFIED",
+        "snippet": "",
+        "source": "https://osf.io/download/7awm6/",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "UNVERIFIED",
+        "snippet": "",
+        "source": "https://osf.io/download/7awm6/",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "EarthArXiv",
+      "url_label": "abstract page",
+      "url": "https://eartharxiv.org/repository/view/5704/",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "Fervo Energy drilled, completed, and tested a first-of-a-kind enhanced geothermal system in northern Nevada.",
+        "source": "https://eartharxiv.org/repository/object/5704/download/11142/",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "Fervo Energy drilled, completed, and tested a first-of-a-kind enhanced geothermal system in northern Nevada.",
+        "source": "https://eartharxiv.org/repository/object/5704/download/11142/",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "EarthArXiv",
+      "url_label": "PDF",
+      "url": "https://eartharxiv.org/repository/object/5704/download/11142/",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "Fervo Energy drilled, completed, and tested a first-of-a-kind enhanced geothermal system in northern Nevada.",
+        "source": "https://eartharxiv.org/repository/object/5704/download/11142/",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "Fervo Energy drilled, completed, and tested a first-of-a-kind enhanced geothermal system in northern Nevada.",
+        "source": "https://eartharxiv.org/repository/object/5704/download/11142/",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "OSF Preprints",
+      "url_label": "abstract page",
+      "url": "https://osf.io/preprints/socarxiv/hf32q",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "The Covid-19 outbreak has led to school shutdowns around the world, thereby making parents primarily responsible for the learning of their children.",
+        "source": "https://osf.io/download/hf32q/",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "The Covid-19 outbreak has led to school shutdowns around the world, thereby making parents primarily responsible for the learning of their children.",
+        "source": "https://osf.io/download/hf32q/",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "OSF Preprints",
+      "url_label": "PDF",
+      "url": "https://osf.io/download/hf32q/",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "The Covid-19 outbreak has led to school shutdowns around the world, thereby making parents primarily responsible for the learning of their children.",
+        "source": "https://osf.io/download/hf32q/",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "The Covid-19 outbreak has led to school shutdowns around the world, thereby making parents primarily responsible for the learning of their children.",
+        "source": "https://osf.io/download/hf32q/",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "PhilArchive",
+      "url_label": "abstract page",
+      "url": "https://philarchive.org/rec/DUSWLH",
+      "claude": {
+        "status": "ABSTRACT_ONLY",
+        "check": "",
+        "snippet": "",
+        "source": "https://philarchive.org/archive/DUSWLH",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "ABSTRACT_ONLY",
+        "check": "",
+        "snippet": "",
+        "source": "https://philarchive.org/archive/DUSWLH",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "PhilArchive",
+      "url_label": "PDF",
+      "url": "https://philarchive.org/archive/DUSWLH",
+      "claude": {
+        "status": "ABSTRACT_ONLY",
+        "check": "",
+        "snippet": "",
+        "source": "https://philarchive.org/archive/DUSWLH",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "ABSTRACT_ONLY",
+        "check": "",
+        "snippet": "",
+        "source": "https://philarchive.org/archive/DUSWLH",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "PREPRINTS.org",
+      "url_label": "abstract page",
+      "url": "https://www.preprints.org/manuscript/202003.0300/v1",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "The content of the manuscript about the coronavirus is based on the data available in WHO, European Centre for Disease Prevention and Control An agency of the European Union and other official websites worldwide.",
+        "source": "https://web.archive.org/web/20200410032905id_/https://www.preprints.org/manuscript/202003.0300/v1/download",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "The content of the manuscript about the coronavirus is based on the data available in WHO, European Centre for Disease Prevention and Control An agency of the European Union and other official websites worldwide.",
+        "source": "https://www.preprints.org/frontend/manuscript/36271e31471257c6fffa864114b33e36/download_pub",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "PREPRINTS.org",
+      "url_label": "PDF",
+      "url": "https://www.preprints.org/frontend/manuscript/36271e31471257c6fffa864114b33e36/download_pub",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "The content of the manuscript about the coronavirus is based on the data available in WHO, European Centre for Disease Prevention and Control An agency of the European Union and other official websites worldwide.",
+        "source": "https://www.preprints.org/frontend/manuscript/36271e31471257c6fffa864114b33e36/download_pub",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "The content of the manuscript about the coronavirus is based on the data available in WHO, European Centre for Disease Prevention and Control An agency of the European Union and other official websites worldwide.",
+        "source": "https://www.preprints.org/frontend/manuscript/36271e31471257c6fffa864114b33e36/download_pub",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "Internet Archive",
+      "url_label": "PDF direct",
+      "url": "https://archive.org/download/cesarano2026-ai-agents-decline-free-beer-sigbovik/FULLTEXT01.pdf",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We offered eleven AI agents five dollars as a token of appreciation for having helped us so much over the past year.",
+        "source": "https://archive.org/download/cesarano2026-ai-agents-decline-free-beer-sigbovik/FULLTEXT01.pdf",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We offered eleven AI agents five dollars as a token of appreciation for having helped us so much over the past year.",
+        "source": "https://archive.org/download/cesarano2026-ai-agents-decline-free-beer-sigbovik/FULLTEXT01.pdf",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "Zenodo",
+      "url_label": "abstract page",
+      "url": "https://zenodo.org/records/8355191",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "Die vorliegende Arbeit konnte aufzeigen, wie normative Gegebenheiten auf der Struktur- und Symbolebene auf die Paarberatenden einwirken und ihre sozialen Praxen prägen.",
+        "source": "https://zenodo.org/api/records/8355191/files/2023_masa_Noser.pdf/content",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "Die vorliegende Arbeit konnte aufzeigen, wie normative Gegebenheiten auf der Struktur- und Symbolebene auf die Paarberatenden einwirken und ihre sozialen Praxen prägen.",
+        "source": "https://zenodo.org/api/records/8355191/files/2023_masa_Noser.pdf/content",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "Zenodo",
+      "url_label": "PDF",
+      "url": "https://zenodo.org/records/8355191/files/2023_masa_Noser.pdf?download=1",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "Die vorliegende Arbeit konnte aufzeigen, wie normative Gegebenheiten auf der Struktur- und Symbolebene auf die Paarberatenden einwirken und ihre sozialen Praxen prägen.",
+        "source": "https://zenodo.org/api/records/8355191/files/2023_masa_Noser.pdf/content",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "Die vorliegende Arbeit konnte aufzeigen, wie normative Gegebenheiten auf der Struktur- und Symbolebene auf die Paarberatenden einwirken und ihre sozialen Praxen prägen.",
+        "source": "https://zenodo.org/api/records/8355191/files/2023_masa_Noser.pdf/content",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "Zenodo",
+      "url_label": "abstract page 2",
+      "url": "https://zenodo.org/records/20738982",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We stand at a paradigm crossroads for Agent development.",
+        "source": "https://zenodo.org/api/records/20738982/files/Registry_Compiler_and_Cloud_Memory_Toward_a_Next-Generation_Agent_Architecture_Centered_on_an_Agent_Operating_System.pdf/content",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We stand at a paradigm crossroads for Agent development.",
+        "source": "https://zenodo.org/api/records/20738982/files/Registry_Compiler_and_Cloud_Memory_Toward_a_Next-Generation_Agent_Architecture_Centered_on_an_Agent_Operating_System.pdf/content",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "Zenodo",
+      "url_label": "PDF 2",
+      "url": "https://zenodo.org/records/20738982/files/Registry_Compiler_and_Cloud_Memory_Toward_a_Next-Generation_Agent_Architecture_Centered_on_an_Agent_Operating_System.pdf?download=1",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We stand at a paradigm crossroads for Agent development.",
+        "source": "https://zenodo.org/api/records/20738982/files/Registry_Compiler_and_Cloud_Memory_Toward_a_Next-Generation_Agent_Architecture_Centered_on_an_Agent_Operating_System.pdf/content",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We stand at a paradigm crossroads for Agent development.",
+        "source": "https://zenodo.org/api/records/20738982/files/Registry_Compiler_and_Cloud_Memory_Toward_a_Next-Generation_Agent_Architecture_Centered_on_an_Agent_Operating_System.pdf/content",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "figshare",
+      "url_label": "PDF download",
+      "url": "https://figshare.com/ndownloader/articles/28823621/versions/1",
+      "claude": {
+        "status": "ABSTRACT_ONLY",
+        "check": "",
+        "snippet": "",
+        "source": "https://api.figshare.com/v2/articles/28823621/versions/1",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "ABSTRACT_ONLY",
+        "check": "",
+        "snippet": "",
+        "source": "https://api.figshare.com/v2/articles/28823621",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "HAL",
+      "url_label": "abstract page",
+      "url": "https://hal.science/hal-03741834",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "This article provides an overview of different data collection methods, the challenges researchers can face conducting these processes, and finally, the ethical issues that must be considered in data collection processes.",
+        "source": "https://hal.science/hal-03741834/document",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "This article provides an overview of different data collection methods, the challenges researchers can face conducting these processes, and finally, the ethical issues that must be considered in data collection processes.",
+        "source": "https://hal.science/hal-03741834/document",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "HAL",
+      "url_label": "PDF direct",
+      "url": "https://hal.science/hal-03741834/document",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "This article provides an overview of different data collection methods, the challenges researchers can face conducting these processes, and finally, the ethical issues that must be considered in data collection processes.",
+        "source": "https://hal.science/hal-03741834/document",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "This article provides an overview of different data collection methods, the challenges researchers can face conducting these processes, and finally, the ethical issues that must be considered in data collection processes.",
+        "source": "https://hal.science/hal-03741834/document",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "DIVA Portal",
+      "url_label": "PDF direct",
+      "url": "https://kth.diva-portal.org/smash/get/diva2:1349978/FULLTEXT01.pdf",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We discussed the problems that arise with the increased usage of machine learning and deep neural networks.",
+        "source": "https://kth.diva-portal.org/smash/get/diva2:1349978/FULLTEXT01.pdf",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We discussed the problems that arise with the increased usage of machine learning and deep neural networks.",
+        "source": "https://kth.diva-portal.org/smash/get/diva2:1349978/FULLTEXT01.pdf",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "CORE",
+      "url_label": "full-text reader",
+      "url": "https://core.ac.uk/reader/656680140",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "UNVERIFIED",
+        "snippet": "This paper presents HInter, an automated bias testing technique that expose intersectional bias in LLMs.",
+        "source": "https://core.ac.uk/download/656680140.pdf",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "OTHER_COPY",
+        "snippet": "This paper presents HInter, an automated bias testing technique that expose intersectional bias in LLMs.",
+        "source": "https://arxiv.org/html/2503.11962",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "Europe PMC",
+      "url_label": "abstract page",
+      "url": "https://europepmc.org/article/PPR/PPR155699",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "OTHER_COPY",
+        "snippet": "Older adults of higher age, women living with a partner, older adults living without a partner, and older adults with a low educational level may be at increased risk of emotional loneliness.",
+        "source": "https://bmcgeriatr.biomedcentral.com/track/pdf/10.1186/s12877-021-02058-4",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "BLOCKED",
+        "check": "",
+        "snippet": "",
+        "source": "",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "Europe PMC",
+      "url_label": "full-text page",
+      "url": "https://europepmc.org/article/PMC/PMC7386622",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "This review systematically collated pertinent literature by retrieving 6,382 studies after the removal of duplicates.",
+        "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7386622/fullTextXML",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "This review systematically collated pertinent literature by retrieving 6,382 studies after the removal of duplicates.",
+        "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7386622/fullTextXML",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "PubMed Central",
+      "url_label": "full-text page",
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7386622/",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "This review systematically collated pertinent literature by retrieving 6,382 studies after the removal of duplicates.",
+        "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7386622/fullTextXML",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "This review systematically collated pertinent literature by retrieving 6,382 studies after the removal of duplicates.",
+        "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7386622/fullTextXML",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "PLOS ONE",
+      "url_label": "full-text page",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0232076",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "Tran and colleagues [24] accurately point out that determining the point of saturation is a difficult endeavor, because “researchers have information on only what they have found” (pg. 17).",
+        "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7200005/fullTextXML",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "Tran and colleagues [24] accurately point out that determining the point of saturation is a difficult endeavor, because “researchers have information on only what they have found” (pg. 17).",
+        "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7200005/fullTextXML",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "eLife",
+      "url_label": "full-text page",
+      "url": "https://elifesciences.org/articles/57264",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "OTHER_COPY",
+        "snippet": "Given the increasingly multi-disciplinary nature of research, scientists are increasingly venturing into disciplines outside their expertise.",
+        "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7452723/fullTextXML",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "OTHER_COPY",
+        "snippet": "Given the increasingly multi-disciplinary nature of research, scientists are increasingly venturing into disciplines outside their expertise.",
+        "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7452723/fullTextXML",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "F1000Research",
+      "url_label": "full-text page",
+      "url": "https://f1000research.com/articles/9-304",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "GffRead and GffCompare provide comprehensive features for converting, filtering, manipulating, clustering, combining and classifying transcript data from GFF files.",
+        "source": "https://f1000research.com/articles/9-304/pdf",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "GffRead and GffCompare provide comprehensive features for converting, filtering, manipulating, clustering, combining and classifying transcript data from GFF files.",
+        "source": "https://f1000research.com/articles/9-304/pdf",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "PeerJ",
+      "url_label": "full-text page",
+      "url": "https://peerj.com/articles/7702/",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "The avalanche of medical data in the form of clinical, genomic, and imaging data is only likely to accelerate as precision and personalize medicine matures.",
+        "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6779111/fullTextXML",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "The avalanche of medical data in the form of clinical, genomic, and imaging data is only likely to accelerate as precision and personalize medicine matures.",
+        "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6779111/fullTextXML",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "OpenReview",
+      "url_label": "abstract page (forum)",
+      "url": "https://openreview.net/forum?id=3Sv9wfwXPW",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We present systematic development progress toward production-grade pharmaceutical forecasting through multi-agent AI architecture following MASSIVE_OVERHAUL_PLAN methodology.",
+        "source": "https://web.archive.org/web/20251228125418id_/https://openreview.net/pdf?id=3Sv9wfwXPW",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "WRONG",
+        "snippet": "We present a multi-model, multi-prompt evaluation of LLMs for detecting COVID-19 misinformation in Chinese social media, using a previously established, physician-verified corpus.",
+        "source": "https://web.archive.org/web/20251117040645id_/https://openreview.net/attachment?id=zYDXTzql3n&name=pdf",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "OpenReview",
+      "url_label": "PDF",
+      "url": "https://openreview.net/pdf?id=3Sv9wfwXPW",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We present systematic development progress toward production-grade pharmaceutical forecasting through multi-agent AI architecture following MASSIVE_OVERHAUL_PLAN methodology.",
+        "source": "https://web.archive.org/web/20251228125418id_/https://openreview.net/pdf?id=3Sv9wfwXPW",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We present systematic development progress toward production-grade pharmaceutical forecasting through multi-agent AI architecture following MASSIVE_OVERHAUL_PLAN methodology.",
+        "source": "https://web.archive.org/web/20251228125418id_/https://openreview.net/pdf?id=3Sv9wfwXPW",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "IEEE Xplore",
+      "url_label": "full-text page",
+      "url": "https://ieeexplore.ieee.org/document/10845793/",
+      "claude": {
+        "status": "BLOCKED",
+        "check": "",
+        "snippet": "",
+        "source": "https://ieeexplore.ieee.org/document/10845793/",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "BLOCKED",
+        "check": "",
+        "snippet": "",
+        "source": "https://ieeexplore.ieee.org/document/10845793/",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "IEEE Xplore",
+      "url_label": "PDF (stamp)",
+      "url": "https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=10845793",
+      "claude": {
+        "status": "BLOCKED",
+        "check": "",
+        "snippet": "",
+        "source": "https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=10845793",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "BLOCKED",
+        "check": "",
+        "snippet": "",
+        "source": "",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "ACM DL",
+      "url_label": "abstract page",
+      "url": "https://dl.acm.org/doi/10.1145/3448250",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "WRONG",
+        "snippet": "",
+        "source": "https://web.archive.org/web/20230325205112id_/https://dl.acm.org/doi/pdf/10.1145/3448250",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "The performance of deep learning systems can often be dramatically improved by simply scaling them up.",
+        "source": "https://web.archive.org/web/20230325205112id_/https://dl.acm.org/doi/pdf/10.1145/3448250",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "ACM DL",
+      "url_label": "PDF",
+      "url": "https://dl.acm.org/doi/pdf/10.1145/3448250",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "WRONG",
+        "snippet": "",
+        "source": "https://web.archive.org/web/20230325205112id_/https://dl.acm.org/doi/pdf/10.1145/3448250",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "How are the directions suggested by these open questions related to the symbolic AI research program from the 20th century?",
+        "source": "https://web.archive.org/web/20230325205112id_/https://dl.acm.org/doi/pdf/10.1145/3448250",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "ACL Anthology",
+      "url_label": "abstract page",
+      "url": "https://aclanthology.org/2023.acl-long.1/",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "In this paper, we propose a framework named MUST to improve dialogue systems by using multiple user simulators simultaneously.",
+        "source": "https://aclanthology.org/2023.acl-long.1.pdf",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "In this paper, we propose a framework named MUST to improve dialogue systems by using multiple user simulators simultaneously.",
+        "source": "https://aclanthology.org/2023.acl-long.1.pdf",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "ACL Anthology",
+      "url_label": "PDF",
+      "url": "https://aclanthology.org/2023.acl-long.1.pdf",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "In this paper, we propose a framework named MUST to improve dialogue systems by using multiple user simulators simultaneously.",
+        "source": "https://aclanthology.org/2023.acl-long.1.pdf",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "In this paper, we propose a framework named MUST to improve dialogue systems by using multiple user simulators simultaneously.",
+        "source": "https://aclanthology.org/2023.acl-long.1.pdf",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "NeurIPS",
+      "url_label": "PDF",
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2020/file/24389bfe4fe2eba8bf9aa9203a44cdad-Paper.pdf",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We considered the Federated Learning (FL) problem in the heterogeneous case, and studied a personalized variant of the classic FL formulation in which our goal is to find a proper initialization model for the users that can be quickly adapted to the local data of each user after the training phase.",
+        "source": "https://proceedings.neurips.cc/paper_files/paper/2020/file/24389bfe4fe2eba8bf9aa9203a44cdad-Paper.pdf",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "VERIFIED",
+        "snippet": "We considered the Federated Learning (FL) problem in the heterogeneous case, and studied a personalized variant of the classic FL formulation in which our goal is to find a proper initialization model for the users that can be quickly adapted to the local data of each user after the training phase.",
+        "source": "https://proceedings.neurips.cc/paper_files/paper/2020/file/24389bfe4fe2eba8bf9aa9203a44cdad-Paper.pdf",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "Semantic Scholar",
+      "url_label": "abstract page",
+      "url": "https://www.semanticscholar.org/paper/Attention-is-All-you-Need-Vaswani-Shazeer/204e3073870fae3d05bcbc2f6a8e263d9b72e776",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "OTHER_COPY",
+        "snippet": "In this work, we presented the Transformer, the first sequence transduction model based entirely on attention, replacing the recurrent layers most commonly used in encoder-decoder architectures with multi-headed self-attention.",
+        "source": "https://arxiv.org/html/1706.03762",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "OTHER_COPY",
+        "snippet": "In this work, we presented the Transformer, the first sequence transduction model based entirely on attention, replacing the recurrent layers most commonly used in encoder-decoder architectures with multi-headed self-attention.",
+        "source": "https://arxiv.org/html/1706.03762",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "Semantic Scholar",
+      "url_label": "full-text reader",
+      "url": "https://www.semanticscholar.org/reader/204e3073870fae3d05bcbc2f6a8e263d9b72e776",
+      "claude": {
+        "status": "FULL_TEXT",
+        "check": "OTHER_COPY",
+        "snippet": "In this work, we presented the Transformer, the first sequence transduction model based entirely on attention, replacing the recurrent layers most commonly used in encoder-decoder architectures with multi-headed self-attention.",
+        "source": "https://arxiv.org/html/1706.03762",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "FULL_TEXT",
+        "check": "OTHER_COPY",
+        "snippet": "In this work, we presented the Transformer, the first sequence transduction model based entirely on attention, replacing the recurrent layers most commonly used in encoder-decoder architectures with multi-headed self-attention.",
+        "source": "https://arxiv.org/html/1706.03762",
+        "model": "gpt-5.6-terra"
+      }
+    },
+    {
+      "provider": "ResearchGate",
+      "url_label": "abstract page",
+      "url": "https://www.researchgate.net/publication/220365399",
+      "claude": {
+        "status": "ABSTRACT_ONLY",
+        "check": "",
+        "snippet": "",
+        "source": "https://link.springer.com/content/pdf/10.1007/s11192-008-0102-7.pdf",
+        "model": "sonnet"
+      },
+      "codex": {
+        "status": "ABSTRACT_ONLY",
+        "check": "",
+        "snippet": "",
+        "source": "https://www.researchgate.net/publication/220365399",
+        "model": "gpt-5.6-terra"
+      }
+    }
+  ]
+}
