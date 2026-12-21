@@ -15,13 +15,17 @@ accepted.
   provider_only_check.py find PROVIDER [-n N] the most cited works of PROVIDER that pass, as replacement candidates
   --json                                     machine-readable output
 
-Titles match after lowercasing and keeping letters and digits only.
+Titles match after lowercasing and keeping letters and digits only. OpenAlex requests carry the API key
+stored in the Secret Service as `openalex` / `api_key` (`keyring set openalex api_key`); without one, a warning
+says the free daily budget shared by the IP address applies.
 """
 
 from __future__ import annotations
 
 import argparse
+import functools
 import json
+import os
 import re
 import sys
 import time
@@ -45,13 +49,13 @@ PROVIDERS: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
     "ChemRxiv": (("chemrxiv.org",), ("10.26434",), "ChemRxiv"),
     "PsyArXiv": (("psyarxiv.com", "osf.io"), ("10.31234",), "PsyArXiv"),
     "EarthArXiv": (("eartharxiv.org",), ("10.31223",), "EarthArXiv"),
-    "OSF Preprints": (("osf.io",), ("10.31219", "10.31235"), "SocArXiv"),
+    "OSF Preprints": (("osf.io",), ("10.31219", "10.31235"), "SocArXiv (OSF Preprints)"),
     "PhilArchive": (("philarchive.org", "philpapers.org"), (), "PhilArchive"),
     "PREPRINTS.org": (("preprints.org",), ("10.20944",), "Preprints.org"),
     "Zenodo": (("zenodo.org",), ("10.5281",), "Zenodo (CERN European Organization for Nuclear Research)"),
     "figshare": (("figshare.com",), ("10.6084",), "Figshare"),
     "HAL": (("hal.science", "archives-ouvertes.fr", "hal.archives-ouvertes.fr"), (), "HAL (Le Centre pour la Communication Scientifique Directe)"),
-    "DIVA Portal": (("diva-portal.org",), (), "DiVA (Digitala Vetenskapliga Arkivet)"),
+    "DIVA Portal": (("diva-portal.org", "urn.kb.se"), (), "DiVA (Digitala Vetenskapliga Arkivet)"),
     "PLOS ONE": (("plos.org", "plosone.org"), ("10.1371",), "PLoS ONE"),
     "eLife": (("elifesciences.org",), ("10.7554",), "eLife"),
     "F1000Research": (("f1000research.com",), ("10.12688",), "F1000Research"),
@@ -72,7 +76,28 @@ def norm(title: str) -> str:
     return re.sub(r"[^a-z0-9]", "", title.lower())
 
 
+@functools.cache
+def api_key() -> str | None:
+    """The OpenAlex API key from the Secret Service; None, with a warning, when there is none."""
+    if "DBUS_SESSION_BUS_ADDRESS" not in os.environ:  # cron gives no session bus
+        os.environ.setdefault("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+        os.environ["DBUS_SESSION_BUS_ADDRESS"] = f"unix:path=/run/user/{os.getuid()}/bus"
+    try:
+        import keyring
+        key = keyring.get_password("openalex", "api_key")
+    except Exception as e:  # noqa: BLE001  ImportError, NoKeyringError, a locked keyring
+        print(f"warning: no OpenAlex API key ({type(e).__name__}: {e}); using the shared free budget",
+              file=sys.stderr)
+        return None
+    if not key:
+        print("warning: no OpenAlex API key (keyring set openalex api_key); using the shared free budget",
+              file=sys.stderr)
+    return key or None
+
+
 def get_json(url: str) -> dict:
+    if url.startswith(OPENALEX) and (key := api_key()):
+        url += ("&" if "?" in url else "?") + urllib.parse.urlencode({"api_key": key})
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     for i in range(8):
         try:
@@ -83,7 +108,7 @@ def get_json(url: str) -> dict:
             time.sleep(45 if e.code == 429 else 5 * (i + 1))
         except (urllib.error.URLError, TimeoutError):
             time.sleep(5 * (i + 1))
-    raise SystemExit(f"OpenAlex unreachable: {url}")
+    raise SystemExit(f"OpenAlex unreachable: {url.split('api_key=')[0].rstrip('&?')}")
 
 
 def openalex_works(title: str) -> list[dict]:
@@ -93,18 +118,26 @@ def openalex_works(title: str) -> list[dict]:
 
 def arxiv_has(title: str) -> bool:
     words = " AND ".join(f"ti:{w}" for w in re.findall(r"[A-Za-z0-9]{4,}", title)[:8])
+    if not words:
+        raise SystemExit(f"no searchable word in title {title!r}")
     q = urllib.parse.urlencode({"search_query": words, "max_results": "20"})
     req = urllib.request.Request(f"https://export.arxiv.org/api/query?{q}", headers={"User-Agent": UA})
     time.sleep(3)  # arXiv API terms: one request every 3 seconds
-    for i in range(3):
+    for i in range(6):
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 root = ET.fromstring(r.read())
             break
-        except (urllib.error.URLError, TimeoutError, ET.ParseError):
-            time.sleep(5 * (i + 1))
+        except urllib.error.HTTPError as e:
+            if e.code == 400:  # a malformed query is not transient
+                raise SystemExit(f"arXiv API refused the query for {title!r}: {e!r}") from e
+            error = e
+            time.sleep(30 * (i + 1))
+        except (urllib.error.URLError, TimeoutError, ET.ParseError) as e:
+            error = e
+            time.sleep(30 * (i + 1))  # arXiv answers 429/503 for minutes under load
     else:
-        raise SystemExit("arXiv API unreachable")
+        raise SystemExit(f"arXiv API unreachable: {error!r}")
     ns = {"a": "http://www.w3.org/2005/Atom"}
     return any(norm(e.findtext("a:title", "", ns)) == norm(title) for e in root.findall("a:entry", ns))
 
