@@ -274,10 +274,17 @@ The following platforms were contacted about AI-agent accessibility:
 | TechRxiv | `help@techrxiv.org` |
 | ChemRxiv | `support@chemrxiv.org` |
 | OSF Preprints | `support@osf.io` |
-| HAL | `hal.support@ccsd.cnrs.fr` |
+| HAL | `hal.support@ccsd.cnrs.fr`; `support@ccsd.cnrs.fr` (2026-12-21, Anubis) |
 | IEEE | `onlinesupport@ieee.org`, `ieeeai@ieee.org`  |
 | ACM DL | `dl-team@hq.acm.org` |
 | Zenodo | Web form |
+
+HAL puts an [Anubis](https://anubis.techaro.lol/) proof-of-work firewall in front of every page, full text
+included (`/document`, `/file/`, also on `inria.hal.science`, `hal.inria.fr`, `hal.archives-ouvertes.fr`):
+it answers HTTP 200 with a "Making sure you're not a bot!" JavaScript challenge instead of the PDF, a
+"Oh noes! Access Denied" page to some agent User-Agents, and 403 to `curl`. On 2026-12-21 HAL support
+(CCSD) was asked to remove it for open-access files, or at least to exempt user-triggered reading agents
+(`ChatGPT-User`, `Claude-User`, `Perplexity-User`).
 
 ## Notes On Interpretation
 
