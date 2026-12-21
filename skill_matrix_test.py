@@ -10,6 +10,11 @@ Wayback Machine) and without it (then also browser User-Agent, curl_cffi and a
 FlareSolverr-compatible solver, if one runs). Records the status, the route
 that gave the text, and its word count. Writes `skill_status.json`; with
 `--texts DIR`, also the text of each bypass run.
+
+`--all` runs every full-text URL, not only those the agents miss. `--strict`
+passes `--strict-do-not-use` to fetch_paper.py: it reads only from the URL's
+own provider or the Wayback copy of such a URL, never from another copy of the
+paper, so a FULL_TEXT measures the provider (measurement only, not advice).
 """
 
 from __future__ import annotations
@@ -58,18 +63,20 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--match", help="Only URLs whose provider/label/URL/description contains this")
     ap.add_argument("--texts", type=Path, help="Write each text of the bypass run here (reference for agent_skill_test.py)")
+    ap.add_argument("--all", action="store_true", help="Every full-text URL, not only those an agent misses")
+    ap.add_argument("--strict", action="store_true", help="Read only from the URL's provider (fetch_paper.py --strict-do-not-use)")
     args = ap.parse_args()
+    modes = {m: [*f, "--strict-do-not-use"] if args.strict else f for m, f in MODES.items()}
     if args.texts:
         args.texts.mkdir(parents=True, exist_ok=True)
     claude, codex = agent_status("webfetch_preprint_status.json"), agent_status("codex_web_status.json")
     tests = [t for t in select_tests(args.match) if expected_status(t[1]) == "FULL_TEXT"
-             and "FULL_TEXT" != claude.get(t[:2]) or expected_status(t[1]) == "FULL_TEXT"
-             and "FULL_TEXT" != codex.get(t[:2])]
+             and (args.all or claude.get(t[:2]) != "FULL_TEXT" or codex.get(t[:2]) != "FULL_TEXT")]
     results = []
     for provider, label, url, _ in tests:
         row = {"provider": provider, "url_label": label, "url": url,
                "claude": claude.get((provider, label)), "codex": codex.get((provider, label))}
-        for mode, flags in MODES.items():
+        for mode, flags in modes.items():
             if any(h in url for h in SLOW_HOSTS):
                 time.sleep(60)
             text_file = args.texts / text_name(provider, label) if args.texts and mode == "bypass" else None
@@ -81,7 +88,7 @@ def main() -> None:
     if args.match:
         results = merge_results(OUT_FILE, results)
     OUT_FILE.write_text(json.dumps({"generated_at": datetime.now(timezone.utc).isoformat(),
-                                    "results": results}, indent=2, ensure_ascii=False) + "\n")
+                                    "strict": args.strict, "all": args.all, "results": results}, indent=2, ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":

@@ -1,67 +1,126 @@
 {
-  "generated_at": "2026-12-17T08:40:18.183726+00:00",
+  "generated_at": "2026-12-21T16:09:05.672236+00:00",
+  "strict": true,
+  "all": true,
   "results": [
+    {
+      "provider": "arXiv",
+      "url_label": "full-text HTML",
+      "url": "https://arxiv.org/html/2303.08774",
+      "claude": "FULL_TEXT",
+      "codex": "FULL_TEXT",
+      "no_bypass": {
+        "status": "FULL_TEXT",
+        "route": "arxiv-html",
+        "source_url": "https://arxiv.org/html/2303.08774",
+        "words": 17286
+      },
+      "bypass": {
+        "status": "FULL_TEXT",
+        "route": "arxiv-html",
+        "source_url": "https://arxiv.org/html/2303.08774",
+        "words": 17286
+      }
+    },
+    {
+      "provider": "arXiv",
+      "url_label": "PDF",
+      "url": "https://arxiv.org/pdf/2303.08774",
+      "claude": "OVERFLOW",
+      "codex": "FULL_TEXT",
+      "no_bypass": {
+        "status": "FULL_TEXT",
+        "route": "arxiv-html",
+        "source_url": "https://arxiv.org/html/2303.08774",
+        "words": 17286
+      },
+      "bypass": {
+        "status": "FULL_TEXT",
+        "route": "arxiv-html",
+        "source_url": "https://arxiv.org/html/2303.08774",
+        "words": 17286
+      }
+    },
+    {
+      "provider": "ar5iv",
+      "url_label": "full-text HTML",
+      "url": "https://ar5iv.labs.arxiv.org/html/1706.03762",
+      "claude": "FULL_TEXT",
+      "codex": "FULL_TEXT",
+      "no_bypass": {
+        "status": "FULL_TEXT",
+        "route": "arxiv-html",
+        "source_url": "https://arxiv.org/html/1706.03762",
+        "words": 5701
+      },
+      "bypass": {
+        "status": "FULL_TEXT",
+        "route": "arxiv-html",
+        "source_url": "https://arxiv.org/html/1706.03762",
+        "words": 5701
+      }
+    },
     {
       "provider": "bioRxiv",
       "url_label": "full-text HTML",
-      "url": "https://www.biorxiv.org/content/10.1101/2020.02.07.937862v1.full",
-      "claude": "ERROR",
-      "codex": "BLOCKED",
+      "url": "https://www.biorxiv.org/content/10.1101/2021.10.04.463034v2.full",
+      "claude": "FULL_TEXT",
+      "codex": "ERROR",
       "no_bypass": {
         "status": "FULL_TEXT",
         "route": "biorxiv-jats",
-        "source_url": "https://www.biorxiv.org/content/early/2020/02/11/2020.02.07.937862.source.xml",
-        "words": 4542
+        "source_url": "https://www.biorxiv.org/content/early/2022/03/10/2021.10.04.463034.source.xml",
+        "words": 4371
       },
       "bypass": {
         "status": "FULL_TEXT",
         "route": "biorxiv-jats",
-        "source_url": "https://www.biorxiv.org/content/early/2020/02/11/2020.02.07.937862.source.xml",
-        "words": 4542
+        "source_url": "https://www.biorxiv.org/content/early/2022/03/10/2021.10.04.463034.source.xml",
+        "words": 4371
       }
     },
     {
       "provider": "bioRxiv",
       "url_label": "PDF",
-      "url": "https://www.biorxiv.org/content/10.1101/2020.02.07.937862v1.full.pdf",
-      "claude": "ERROR",
-      "codex": "BLOCKED",
+      "url": "https://www.biorxiv.org/content/10.1101/2021.10.04.463034v2.full.pdf",
+      "claude": "FULL_TEXT",
+      "codex": "ERROR",
       "no_bypass": {
         "status": "FULL_TEXT",
         "route": "biorxiv-jats",
-        "source_url": "https://www.biorxiv.org/content/early/2020/02/11/2020.02.07.937862.source.xml",
-        "words": 4542
+        "source_url": "https://www.biorxiv.org/content/early/2022/03/10/2021.10.04.463034.source.xml",
+        "words": 4371
       },
       "bypass": {
         "status": "FULL_TEXT",
         "route": "biorxiv-jats",
-        "source_url": "https://www.biorxiv.org/content/early/2020/02/11/2020.02.07.937862.source.xml",
-        "words": 4542
+        "source_url": "https://www.biorxiv.org/content/early/2022/03/10/2021.10.04.463034.source.xml",
+        "words": 4371
       }
     },
     {
       "provider": "medRxiv",
       "url_label": "full-text HTML",
-      "url": "https://www.medrxiv.org/content/10.1101/2020.04.09.20059360v1.full",
-      "claude": "ERROR",
+      "url": "https://www.medrxiv.org/content/10.1101/2019.12.13.19014902v1.full",
+      "claude": "FULL_TEXT",
       "codex": "BLOCKED",
       "no_bypass": {
         "status": "FULL_TEXT",
         "route": "medrxiv-jats",
-        "source_url": "https://www.medrxiv.org/content/early/2020/04/20/2020.04.09.20059360.source.xml",
-        "words": 10310
+        "source_url": "https://www.medrxiv.org/content/early/2019/12/15/2019.12.13.19014902.source.xml",
+        "words": 5976
       },
       "bypass": {
         "status": "FULL_TEXT",
         "route": "medrxiv-jats",
-        "source_url": "https://www.medrxiv.org/content/early/2020/04/20/2020.04.09.20059360.source.xml",
-        "words": 10310
+        "source_url": "https://www.medrxiv.org/content/early/2019/12/15/2019.12.13.19014902.source.xml",
+        "words": 5976
       }
     },
     {
       "provider": "SSRN",
       "url_label": "PDF",
-      "url": "https://papers.ssrn.com/sol3/Delivery.cfm?abstractid=4573321&mirid=1",
+      "url": "https://papers.ssrn.com/sol3/Delivery.cfm?abstractid=4312418&mirid=1",
       "claude": "ABSTRACT_ONLY",
       "codex": "ERROR",
       "no_bypass": {
@@ -71,16 +130,16 @@
         "words": 0
       },
       "bypass": {
-        "status": "PARTIAL",
-        "route": "direct+bypass>citation-pdf",
-        "source_url": "https://papers.ssrn.com/sol3/Delivery.cfm?abstractid=4573321",
-        "words": 1029
+        "status": "NOTHING",
+        "route": "",
+        "source_url": "",
+        "words": 0
       }
     },
     {
       "provider": "TechRxiv",
       "url_label": "PDF",
-      "url": "https://www.techrxiv.org/doi/pdf/10.36227/techrxiv.176650290.00170058/v1",
+      "url": "https://www.techrxiv.org/doi/pdf/10.36227/techrxiv.23589741.v8",
       "claude": "ERROR",
       "codex": "ERROR",
       "no_bypass": {
@@ -90,86 +149,86 @@
         "words": 0
       },
       "bypass": {
-        "status": "FULL_TEXT",
-        "route": "direct+bypass",
-        "source_url": "https://www.techrxiv.org/doi/pdf/10.36227/techrxiv.176650290.00170058/v1",
-        "words": 3127
+        "status": "NOTHING",
+        "route": "",
+        "source_url": "",
+        "words": 0
       }
     },
     {
       "provider": "ChemRxiv",
       "url_label": "PDF",
-      "url": "https://chemrxiv.org/doi/pdf/10.26434/chemrxiv-2024-w953h-v2",
+      "url": "https://chemrxiv.org/doi/pdf/10.26434/chemrxiv-2025-bjxvt",
       "claude": "ERROR",
       "codex": "ERROR",
       "no_bypass": {
         "status": "FULL_TEXT",
         "route": "openalex-oa>wayback",
-        "source_url": "https://web.archive.org/web/20250621161914id_/https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/66a625c001103d79c5043c48/original/a-multi-agent-driven-robotic-ai-chemist-enabling-autonomous-chemical-research-on-demand.pdf",
-        "words": 7493
+        "source_url": "https://web.archive.org/web/20250825212445id_/https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/685434533ba0887c335fc974/original/g-x-tb-a-general-purpose-extended-tight-binding-electronic-structure-method-for-the-elements-h-to-lr-z-1-103.pdf",
+        "words": 25840
       },
       "bypass": {
         "status": "FULL_TEXT",
         "route": "openalex-oa>wayback",
-        "source_url": "https://web.archive.org/web/20250621161914id_/https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/66a625c001103d79c5043c48/original/a-multi-agent-driven-robotic-ai-chemist-enabling-autonomous-chemical-research-on-demand.pdf",
-        "words": 7493
+        "source_url": "https://web.archive.org/web/20250825212445id_/https://chemrxiv.org/engage/api-gateway/chemrxiv/assets/orp/resource/item/685434533ba0887c335fc974/original/g-x-tb-a-general-purpose-extended-tight-binding-electronic-structure-method-for-the-elements-h-to-lr-z-1-103.pdf",
+        "words": 25840
       }
     },
     {
       "provider": "PsyArXiv",
       "url_label": "PDF",
-      "url": "https://osf.io/download/tgzdk/",
+      "url": "https://osf.io/download/7awm6/",
       "claude": "BLOCKED",
       "codex": "ERROR",
       "no_bypass": {
-        "status": "FULL_TEXT",
+        "status": "PARTIAL",
         "route": "osf-download",
-        "source_url": "https://osf.io/download/tgzdk/",
-        "words": 14247
+        "source_url": "https://osf.io/download/7awm6/",
+        "words": 514
       },
       "bypass": {
-        "status": "FULL_TEXT",
+        "status": "PARTIAL",
         "route": "osf-download",
-        "source_url": "https://osf.io/download/tgzdk/",
-        "words": 14247
+        "source_url": "https://osf.io/download/7awm6/",
+        "words": 514
       }
     },
     {
       "provider": "EarthArXiv",
       "url_label": "PDF",
-      "url": "https://eartharxiv.org/repository/object/5000/download/9912/",
+      "url": "https://eartharxiv.org/repository/object/5704/download/11142/",
       "claude": "FULL_TEXT",
       "codex": "BLOCKED",
       "no_bypass": {
         "status": "FULL_TEXT",
         "route": "direct",
-        "source_url": "https://eartharxiv.org/repository/object/5000/download/9912/",
-        "words": 12663
+        "source_url": "https://eartharxiv.org/repository/object/5704/download/11142/",
+        "words": 9341
       },
       "bypass": {
         "status": "FULL_TEXT",
         "route": "direct",
-        "source_url": "https://eartharxiv.org/repository/object/5000/download/9912/",
-        "words": 12663
+        "source_url": "https://eartharxiv.org/repository/object/5704/download/11142/",
+        "words": 9341
       }
     },
     {
       "provider": "OSF Preprints",
       "url_label": "PDF",
-      "url": "https://osf.io/download/hcnfg/",
+      "url": "https://osf.io/download/hf32q/",
       "claude": "BLOCKED",
       "codex": "ERROR",
       "no_bypass": {
         "status": "FULL_TEXT",
         "route": "osf-download",
-        "source_url": "https://osf.io/download/hcnfg/",
-        "words": 16708
+        "source_url": "https://osf.io/download/hf32q/",
+        "words": 5957
       },
       "bypass": {
         "status": "FULL_TEXT",
         "route": "osf-download",
-        "source_url": "https://osf.io/download/hcnfg/",
-        "words": 16708
+        "source_url": "https://osf.io/download/hf32q/",
+        "words": 5957
       }
     },
     {
@@ -185,29 +244,29 @@
         "words": 0
       },
       "bypass": {
-        "status": "FULL_TEXT",
-        "route": "philarchive-pdf+bypass",
-        "source_url": "https://philarchive.org/archive/DUSWLH",
-        "words": 5196
+        "status": "NOTHING",
+        "route": "",
+        "source_url": "",
+        "words": 0
       }
     },
     {
       "provider": "PREPRINTS.org",
       "url_label": "PDF",
-      "url": "https://www.preprints.org/frontend/manuscript/c739e254736f5f604c2a4686fca1fe46/download_pub",
+      "url": "https://www.preprints.org/frontend/manuscript/36271e31471257c6fffa864114b33e36/download_pub",
       "claude": "FULL_TEXT",
-      "codex": "ERROR",
+      "codex": "FULL_TEXT",
       "no_bypass": {
         "status": "FULL_TEXT",
         "route": "direct",
-        "source_url": "https://www.preprints.org/frontend/manuscript/c739e254736f5f604c2a4686fca1fe46/download_pub",
-        "words": 6214
+        "source_url": "https://www.preprints.org/frontend/manuscript/36271e31471257c6fffa864114b33e36/download_pub",
+        "words": 2873
       },
       "bypass": {
         "status": "FULL_TEXT",
         "route": "direct",
-        "source_url": "https://www.preprints.org/frontend/manuscript/c739e254736f5f604c2a4686fca1fe46/download_pub",
-        "words": 6214
+        "source_url": "https://www.preprints.org/frontend/manuscript/36271e31471257c6fffa864114b33e36/download_pub",
+        "words": 2873
       }
     },
     {
@@ -220,13 +279,13 @@
         "status": "FULL_TEXT",
         "route": "direct",
         "source_url": "https://archive.org/download/cesarano2026-ai-agents-decline-free-beer-sigbovik/FULLTEXT01.pdf",
-        "words": 6203
+        "words": 6205
       },
       "bypass": {
         "status": "FULL_TEXT",
         "route": "direct",
         "source_url": "https://archive.org/download/cesarano2026-ai-agents-decline-free-beer-sigbovik/FULLTEXT01.pdf",
-        "words": 6203
+        "words": 6205
       }
     },
     {
@@ -270,58 +329,58 @@
     {
       "provider": "figshare",
       "url_label": "PDF download",
-      "url": "https://figshare.com/ndownloader/articles/25674000/versions/1",
+      "url": "https://figshare.com/ndownloader/articles/28823621/versions/1",
       "claude": "ERROR",
       "codex": "ERROR",
       "no_bypass": {
-        "status": "FULL_TEXT",
-        "route": "figshare-api",
-        "source_url": "https://ndownloader.figshare.com/files/45811230",
-        "words": 3886
+        "status": "NOTHING",
+        "route": "",
+        "source_url": "",
+        "words": 0
       },
       "bypass": {
-        "status": "FULL_TEXT",
-        "route": "figshare-api",
-        "source_url": "https://ndownloader.figshare.com/files/45811230",
-        "words": 3886
+        "status": "NOTHING",
+        "route": "",
+        "source_url": "",
+        "words": 0
       }
     },
     {
       "provider": "HAL",
       "url_label": "PDF direct",
-      "url": "https://hal.science/hal-04582397/document",
+      "url": "https://hal.science/hal-03741834/document",
       "claude": "BLOCKED",
       "codex": "BLOCKED",
       "no_bypass": {
-        "status": "NOTHING",
-        "route": "",
-        "source_url": "",
-        "words": 0
+        "status": "FULL_TEXT",
+        "route": "direct",
+        "source_url": "https://hal.science/hal-03741834/document",
+        "words": 11012
       },
       "bypass": {
-        "status": "NOTHING",
-        "route": "",
-        "source_url": "",
-        "words": 0
+        "status": "FULL_TEXT",
+        "route": "direct",
+        "source_url": "https://hal.science/hal-03741834/document",
+        "words": 11012
       }
     },
     {
       "provider": "DIVA Portal",
       "url_label": "PDF direct",
-      "url": "https://kth.diva-portal.org/smash/get/diva2:1953484/FULLTEXT01.pdf",
-      "claude": "BLOCKED",
+      "url": "https://kth.diva-portal.org/smash/get/diva2:1349978/FULLTEXT01.pdf",
+      "claude": "FULL_TEXT",
       "codex": "FULL_TEXT",
       "no_bypass": {
         "status": "FULL_TEXT",
         "route": "direct",
-        "source_url": "https://kth.diva-portal.org/smash/get/diva2:1953484/FULLTEXT01.pdf",
-        "words": 19663
+        "source_url": "https://kth.diva-portal.org/smash/get/diva2:1349978/FULLTEXT01.pdf",
+        "words": 16173
       },
       "bypass": {
         "status": "FULL_TEXT",
         "route": "direct",
-        "source_url": "https://kth.diva-portal.org/smash/get/diva2:1953484/FULLTEXT01.pdf",
-        "words": 19663
+        "source_url": "https://kth.diva-portal.org/smash/get/diva2:1349978/FULLTEXT01.pdf",
+        "words": 16173
       }
     },
     {
@@ -329,7 +388,7 @@
       "url_label": "full-text reader",
       "url": "https://core.ac.uk/reader/656680140",
       "claude": "ERROR",
-      "codex": "BLOCKED",
+      "codex": "ERROR",
       "no_bypass": {
         "status": "NOTHING",
         "route": "",
@@ -337,10 +396,10 @@
         "words": 0
       },
       "bypass": {
-        "status": "FULL_TEXT",
-        "route": "direct+bypass>citation-pdf",
-        "source_url": "https://core.ac.uk/download/656680140.pdf",
-        "words": 12801
+        "status": "NOTHING",
+        "route": "",
+        "source_url": "",
+        "words": 0
       }
     },
     {
@@ -351,6 +410,25 @@
       "codex": "ERROR",
       "no_bypass": {
         "status": "FULL_TEXT",
+        "route": "europepmc-xml",
+        "source_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7386622/fullTextXML",
+        "words": 9886
+      },
+      "bypass": {
+        "status": "FULL_TEXT",
+        "route": "europepmc-xml",
+        "source_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7386622/fullTextXML",
+        "words": 9886
+      }
+    },
+    {
+      "provider": "PubMed Central",
+      "url_label": "full-text page",
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7386622/",
+      "claude": "FULL_TEXT",
+      "codex": "BLOCKED",
+      "no_bypass": {
+        "status": "FULL_TEXT",
         "route": "ncbi-efetch",
         "source_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=7386622",
         "words": 9645
@@ -363,86 +441,105 @@
       }
     },
     {
+      "provider": "PLOS ONE",
+      "url_label": "full-text page",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0232076",
+      "claude": "FULL_TEXT",
+      "codex": "FULL_TEXT",
+      "no_bypass": {
+        "status": "FULL_TEXT",
+        "route": "openalex-oa",
+        "source_url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0232076&type=printable",
+        "words": 9503
+      },
+      "bypass": {
+        "status": "FULL_TEXT",
+        "route": "openalex-oa",
+        "source_url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0232076&type=printable",
+        "words": 9503
+      }
+    },
+    {
       "provider": "eLife",
       "url_label": "full-text page",
-      "url": "https://elifesciences.org/articles/84478",
+      "url": "https://elifesciences.org/articles/57264",
       "claude": "ERROR",
-      "codex": "ERROR",
+      "codex": "BLOCKED",
       "no_bypass": {
         "status": "PARTIAL",
         "route": "direct",
-        "source_url": "https://elifesciences.org/articles/84478",
+        "source_url": "https://elifesciences.org/articles/57264",
         "words": 37
       },
       "bypass": {
         "status": "PARTIAL",
         "route": "direct",
-        "source_url": "https://elifesciences.org/articles/84478",
+        "source_url": "https://elifesciences.org/articles/57264",
         "words": 37
       }
     },
     {
       "provider": "F1000Research",
       "url_label": "full-text page",
-      "url": "https://f1000research.com/articles/9-58",
-      "claude": "ERROR",
-      "codex": "FULL_TEXT",
+      "url": "https://f1000research.com/articles/9-304",
+      "claude": "FULL_TEXT",
+      "codex": "ERROR",
       "no_bypass": {
         "status": "FULL_TEXT",
         "route": "direct>citation-pdf",
-        "source_url": "https://f1000research.com/articles/9-58/pdf",
-        "words": 5964
+        "source_url": "https://f1000research.com/articles/9-304/pdf",
+        "words": 8989
       },
       "bypass": {
         "status": "FULL_TEXT",
         "route": "direct>citation-pdf",
-        "source_url": "https://f1000research.com/articles/9-58/pdf",
-        "words": 5964
+        "source_url": "https://f1000research.com/articles/9-304/pdf",
+        "words": 8989
       }
     },
     {
       "provider": "PeerJ",
       "url_label": "full-text page",
-      "url": "https://peerj.com/articles/13500/",
-      "claude": "ERROR",
+      "url": "https://peerj.com/articles/7702/",
+      "claude": "FULL_TEXT",
       "codex": "ERROR",
       "no_bypass": {
         "status": "FULL_TEXT",
-        "route": "ncbi-efetch",
-        "source_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=9147313",
-        "words": 3225
+        "route": "direct>wayback",
+        "source_url": "https://web.archive.org/web/20260418224931id_/https://peerj.com/articles/7702/",
+        "words": 7486
       },
       "bypass": {
         "status": "FULL_TEXT",
-        "route": "europepmc-xml",
-        "source_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9147313/fullTextXML",
-        "words": 3436
+        "route": "direct>wayback",
+        "source_url": "https://web.archive.org/web/20260418224931id_/https://peerj.com/articles/7702/",
+        "words": 7486
       }
     },
     {
       "provider": "OpenReview",
       "url_label": "PDF",
-      "url": "https://openreview.net/pdf?id=rJ4km2R5t7",
+      "url": "https://openreview.net/pdf?id=3Sv9wfwXPW",
       "claude": "ERROR",
-      "codex": "FULL_TEXT",
+      "codex": "BLOCKED",
       "no_bypass": {
         "status": "FULL_TEXT",
         "route": "direct>wayback",
-        "source_url": "https://web.archive.org/web/20260402061616id_/https://openreview.net/pdf?id=rJ4km2R5t7",
-        "words": 11016
+        "source_url": "https://web.archive.org/web/20251228125418id_/https://openreview.net/pdf?id=3Sv9wfwXPW",
+        "words": 4089
       },
       "bypass": {
         "status": "FULL_TEXT",
         "route": "direct>wayback",
-        "source_url": "https://web.archive.org/web/20260402061616id_/https://openreview.net/pdf?id=rJ4km2R5t7",
-        "words": 11016
+        "source_url": "https://web.archive.org/web/20251228125418id_/https://openreview.net/pdf?id=3Sv9wfwXPW",
+        "words": 4089
       }
     },
     {
       "provider": "IEEE Xplore",
       "url_label": "full-text page",
       "url": "https://ieeexplore.ieee.org/document/10845793/",
-      "claude": "ERROR",
+      "claude": "BLOCKED",
       "codex": "BLOCKED",
       "no_bypass": {
         "status": "PARTIAL",
@@ -479,20 +576,58 @@
     {
       "provider": "ACM DL",
       "url_label": "PDF",
-      "url": "https://dl.acm.org/doi/pdf/10.1145/1294261.1294281",
+      "url": "https://dl.acm.org/doi/pdf/10.1145/3448250",
       "claude": "ERROR",
-      "codex": "BLOCKED",
+      "codex": "ERROR",
       "no_bypass": {
-        "status": "PARTIAL",
-        "route": "acm-epdf>wayback",
-        "source_url": "https://web.archive.org/web/20220121204919id_/https://dl.acm.org/doi/epdf/10.1145/1294261.1294281",
-        "words": 1934
+        "status": "FULL_TEXT",
+        "route": "openalex-oa>wayback",
+        "source_url": "https://web.archive.org/web/20230325205112id_/https://dl.acm.org/doi/pdf/10.1145/3448250",
+        "words": 7421
       },
       "bypass": {
         "status": "FULL_TEXT",
-        "route": "acm-pdf+bypass",
-        "source_url": "https://dl.acm.org/doi/pdf/10.1145/1294261.1294281",
-        "words": 14928
+        "route": "openalex-oa>wayback",
+        "source_url": "https://web.archive.org/web/20230325205112id_/https://dl.acm.org/doi/pdf/10.1145/3448250",
+        "words": 7421
+      }
+    },
+    {
+      "provider": "ACL Anthology",
+      "url_label": "PDF",
+      "url": "https://aclanthology.org/2023.acl-long.1.pdf",
+      "claude": "FULL_TEXT",
+      "codex": "FULL_TEXT",
+      "no_bypass": {
+        "status": "FULL_TEXT",
+        "route": "direct",
+        "source_url": "https://aclanthology.org/2023.acl-long.1.pdf",
+        "words": 12432
+      },
+      "bypass": {
+        "status": "FULL_TEXT",
+        "route": "direct",
+        "source_url": "https://aclanthology.org/2023.acl-long.1.pdf",
+        "words": 12432
+      }
+    },
+    {
+      "provider": "NeurIPS",
+      "url_label": "PDF",
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2020/file/24389bfe4fe2eba8bf9aa9203a44cdad-Paper.pdf",
+      "claude": "FULL_TEXT",
+      "codex": "FULL_TEXT",
+      "no_bypass": {
+        "status": "FULL_TEXT",
+        "route": "direct",
+        "source_url": "https://proceedings.neurips.cc/paper_files/paper/2020/file/24389bfe4fe2eba8bf9aa9203a44cdad-Paper.pdf",
+        "words": 7465
+      },
+      "bypass": {
+        "status": "FULL_TEXT",
+        "route": "direct",
+        "source_url": "https://proceedings.neurips.cc/paper_files/paper/2020/file/24389bfe4fe2eba8bf9aa9203a44cdad-Paper.pdf",
+        "words": 7465
       }
     },
     {
@@ -500,7 +635,7 @@
       "url_label": "full-text reader",
       "url": "https://www.semanticscholar.org/reader/204e3073870fae3d05bcbc2f6a8e263d9b72e776",
       "claude": "BLOCKED",
-      "codex": "ERROR",
+      "codex": "ABSTRACT_ONLY",
       "no_bypass": {
         "status": "PARTIAL",
         "route": "direct",

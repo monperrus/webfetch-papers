@@ -245,23 +245,25 @@ agent limited to its own fetch tool cannot.
 
 ### Does the read-scientific-papers skill get what the agents miss?
 
-Mostly. We ran the skill's `fetch_paper.py` on the 27 full-text URLs where
-Claude or Codex did not get the body, once with `--no-bypass` (the hosts'
-APIs and open copies, then the Wayback Machine) and once with the bypass
-tiers (browser User-Agent, curl_cffi, Byparr), on 2026-12-17
-(script: [`skill_matrix_test.py`](skill_matrix_test.py); data:
+Partly, when it may read only the provider. We ran the skill's `fetch_paper.py` in strict mode
+(`--strict-do-not-use`: only the URL's own provider, its API, or the Wayback copy of such a URL,
+never another copy of the paper) on all 34 full-text URLs, once with `--no-bypass` and once with the
+bypass tiers (browser User-Agent, curl_cffi), on 2026-12-21
+(script: [`skill_matrix_test.py`](skill_matrix_test.py) `--all --strict`; data:
 [`skill_status.json`](skill_status.json)):
 
-- **Open routes and Wayback: 17 of 27 get the full text** (11 of the 21
-  that fail for both agents), mostly through APIs: bioRxiv/medRxiv JATS,
-  Europe PMC XML, the Zenodo, OSF and figshare APIs.
-- **With the bypass tiers: 21 of 27** (15 of 21): the TechRxiv,
-  PhilArchive, CORE and ACM DL PDFs come through these tiers. ACM DL lets these requests through only intermittently.
-- **Wayback is the route for 2**: the OpenReview PDF and ChemRxiv, read
-  through the archived copy of its OpenAlex open-access link. The archive
-  holds more, but the APIs answer first.
-- **Still partial, 5**: SSRN, eLife, the IEEE Xplore page and stamp PDF,
-  the Semantic Scholar reader. **Nothing, 1**: HAL.
+- **24 of 34 get the full text**; on the 27 URLs where Claude or Codex misses the body, 17; on
+  the 18 where both miss it, 8. The routes are the providers' own APIs (bioRxiv/medRxiv JATS,
+  Europe PMC XML, NCBI efetch, the Zenodo and OSF APIs) and direct PDFs.
+- **The bypass tiers add nothing**: both runs give the same status on every URL. Cloudflare
+  (SSRN, TechRxiv, PhilArchive) refuses curl_cffi's browser fingerprints too.
+- **Wayback is the route for 5**: ChemRxiv, PeerJ, OpenReview, the ACM DL PDF (through the
+  archived copy of its OpenAlex open-access link) and, partially, the IEEE Xplore page.
+- **HAL serves the skill**: its Anubis firewall lets the skill's own User-Agent
+  (`read-scientific-papers/1.0`) through to the PDF, while it challenges browser strings and denies
+  agent names.
+- **Still partial, 5**: the PsyArXiv PDF, eLife, the IEEE Xplore page and stamp PDF, the Semantic
+  Scholar reader. **Nothing, 5**: SSRN, TechRxiv, PhilArchive, figshare, CORE.
 
 ## Contacted Platforms
 
@@ -281,8 +283,10 @@ The following platforms were contacted about AI-agent accessibility:
 
 HAL puts an [Anubis](https://anubis.techaro.lol/) proof-of-work firewall in front of every page, full text
 included (`/document`, `/file/`, also on `inria.hal.science`, `hal.inria.fr`, `hal.archives-ouvertes.fr`):
-it answers HTTP 200 with a "Making sure you're not a bot!" JavaScript challenge instead of the PDF, a
-"Oh noes! Access Denied" page to some agent User-Agents, and 403 to `curl`. On 2026-12-21 HAL support
+to a browser User-Agent it answers HTTP 200 with a "Making sure you're not a bot!" JavaScript challenge
+instead of the PDF, and to AI agent User-Agents (`Claude-User`, `ClaudeBot`, `ChatGPT-User`,
+`OAI-SearchBot`, `Perplexity-User`) HTTP 200 with an "Oh noes! Access Denied" page, while `curl`,
+`python-requests` and the skill's own User-Agent get the PDF (2026-12-21, `hal-03741834`). On 2026-12-21 HAL support
 (CCSD) was asked to remove it for open-access files, or at least to exempt user-triggered reading agents
 (`ChatGPT-User`, `Claude-User`, `Perplexity-User`).
 
@@ -377,8 +381,8 @@ python3 wayback_test.py --match zenodo --claude   # re-run matching rows, keep t
 
 ## Reproducing The Skill Dataset
 
-[`skill_matrix_test.py`](skill_matrix_test.py) runs `fetch_paper.py` on the full-text URLs either agent misses and writes [`skill_status.json`](skill_status.json):
+[`skill_matrix_test.py`](skill_matrix_test.py) runs `fetch_paper.py` on the full-text URLs (`--all`; by default only those either agent misses), in strict mode (`--strict`, reading only the provider), and writes [`skill_status.json`](skill_status.json) and, with `--texts`, the reference texts of `agent_skill_test.py`:
 
 ```bash
-python3 skill_matrix_test.py [--match ssrn]
+python3 skill_matrix_test.py --all --strict --texts paper_texts/strict [--match ssrn]
 ```
