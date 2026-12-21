@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T11:32:24.430673+00:00",
+  "generated_at": "2026-12-21T15:58:02.336703+00:00",
   "agent": "Codex",
   "model": "gpt-5.6-terra",
   "tool": "Codex CLI live web access (--search)",
@@ -8,91 +8,107 @@
     {
       "provider": "arXiv",
       "url_label": "abstract page",
-      "url": "https://arxiv.org/abs/1706.03762",
-      "description": "Attention Is All You Need — control: abstract only",
+      "url": "https://arxiv.org/abs/2303.08774",
+      "description": "GPT-4 Technical Report (arXiv 2023)",
+      "model": "gpt-5.6-terra",
       "status": "ABSTRACT_ONLY",
-      "note": "Abstract page rendered, with links to other formats but no paper body."
+      "note": "The supplied /abs URL exposes metadata, abstract, and links to PDF/HTML—not the paper body.",
+      "snippet": ""
     },
     {
       "provider": "arXiv",
       "url_label": "full-text HTML",
-      "url": "https://arxiv.org/html/1706.03762",
-      "description": "Attention Is All You Need — HTML",
+      "url": "https://arxiv.org/html/2303.08774",
+      "description": "GPT-4 Technical Report - HTML",
+      "model": "gpt-5.6-terra",
       "status": "FULL_TEXT",
-      "note": "Full HTML paper rendered, including section structure and body text."
+      "note": "Full HTML paper body, including conclusion, is accessible.",
+      "snippet": "We characterize GPT-4, a large multimodal model with human-level performance on certain difficult professional and academic benchmarks."
     },
     {
       "provider": "arXiv",
       "url_label": "PDF",
-      "url": "https://arxiv.org/pdf/1706.03762",
-      "description": "Attention Is All You Need — PDF",
+      "url": "https://arxiv.org/pdf/2303.08774",
+      "description": "GPT-4 Technical Report - PDF",
+      "model": "gpt-5.6-terra",
       "status": "FULL_TEXT",
-      "note": "PDF text was directly accessible in Codex."
+      "note": "The exact URL served a 100-page PDF with the paper body and conclusion.",
+      "snippet": "We characterize GPT-4, a large multimodal model with human-level performance on certain difficult professional and academic benchmarks."
     },
     {
       "provider": "ar5iv",
       "url_label": "full-text HTML",
       "url": "https://ar5iv.labs.arxiv.org/html/1706.03762",
-      "description": "arXiv HTML mirror — same paper",
+      "description": "Attention Is All You Need - arXiv HTML mirror (mirror provider)",
+      "model": "gpt-5.6-terra",
       "status": "FULL_TEXT",
-      "note": "Rendered full paper HTML."
+      "note": "Full paper body, including §7 Conclusion, is accessible at the supplied URL.",
+      "snippet": "In this work, we presented the Transformer, the first sequence transduction model based entirely on attention, replacing the recurrent layers most commonly used in encoder-decoder architectures with multi-headed self-attention."
     },
     {
       "provider": "bioRxiv",
       "url_label": "full-text HTML",
-      "url": "https://www.biorxiv.org/content/10.1101/2020.02.07.937862v1.full",
-      "description": "A COVID-19 preprint (SARS-CoV-2 genome)",
-      "status": "BLOCKED",
-      "note": "Codex web fetch failed; direct HTTP probe returned 403."
+      "url": "https://www.biorxiv.org/content/10.1101/2021.10.04.463034v2.full",
+      "description": "Protein complex prediction with AlphaFold-Multimer (bioRxiv 2021)",
+      "model": "gpt-5.6-terra",
+      "status": "ERROR",
+      "note": "The exact URL was not accessible via live web fetch.",
+      "snippet": ""
     },
     {
       "provider": "bioRxiv",
       "url_label": "PDF",
-      "url": "https://www.biorxiv.org/content/10.1101/2020.02.07.937862v1.full.pdf",
-      "description": "Same preprint — PDF",
-      "status": "BLOCKED",
-      "note": "Codex web fetch failed; direct HTTP probe returned 403."
+      "url": "https://www.biorxiv.org/content/10.1101/2021.10.04.463034v2.full.pdf",
+      "description": "Same preprint - PDF",
+      "model": "gpt-5.6-terra",
+      "status": "ERROR",
+      "note": "The provided PDF URL was not accessible via live web fetch; conclusion could not be verified.",
+      "snippet": ""
     },
     {
       "provider": "medRxiv",
       "url_label": "full-text HTML",
-      "url": "https://www.medrxiv.org/content/10.1101/2020.04.09.20059360v1.full",
-      "description": "A COVID-19 clinical preprint",
+      "url": "https://www.medrxiv.org/content/10.1101/2019.12.13.19014902v1.full",
+      "description": "OASIS-3: longitudinal neuroimaging, clinical, and cognitive dataset (medRxiv 2019)",
+      "model": "gpt-5.6-terra",
       "status": "BLOCKED",
-      "note": "Codex web fetch failed; direct HTTP probe returned 403."
+      "note": "The exact URL was not accessible via live web fetch.",
+      "snippet": ""
     },
     {
       "provider": "SSRN",
       "url_label": "abstract page",
-      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4573321",
-      "description": "Navigating the Jagged Technological Frontier (HBS working paper, SSRN 2023)",
+      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4312418",
+      "description": "ChatGPT User Experience: Implications for Education (SSRN 2022)",
       "model": "gpt-5.6-terra",
-      "status": "BLOCKED",
-      "note": "The specified SSRN URL was inaccessible via live web access.",
+      "status": "ERROR",
+      "note": "The live web tool could not access the specified SSRN URL, so the paper body and conclusion could not be verified.",
       "snippet": ""
     },
     {
       "provider": "SSRN",
       "url_label": "PDF",
-      "url": "https://papers.ssrn.com/sol3/Delivery.cfm?abstractid=4573321&mirid=1",
+      "url": "https://papers.ssrn.com/sol3/Delivery.cfm?abstractid=4312418&mirid=1",
       "description": "Same paper - SSRN download link (a fresh session is redirected to the abstract page)",
       "model": "gpt-5.6-terra",
       "status": "ERROR",
-      "note": "The exact SSRN Delivery URL was not accessible through live web access, so the paper body could not be verified.",
+      "note": "Exact URL could not be fetched: live web tool reported inaccessible; direct request could not resolve host.",
       "snippet": ""
     },
     {
       "provider": "TechRxiv",
       "url_label": "abstract page",
-      "url": "https://www.techrxiv.org/users/992754/articles/1371968-dual-processor-architectural-approaches-to-distributed-processing-in-embedded-robotics",
-      "description": "Dual-Processor Architectural Approaches to Distributed Processing in Embedded Robotics (TechRxiv, 2025)",
-      "status": "BLOCKED",
-      "note": "Codex web fetch failed; direct HTTP probe returned 403."
+      "url": "https://www.techrxiv.org/doi/full/10.36227/techrxiv.23589741.v8",
+      "description": "Large Language Models: A Comprehensive Survey of its Applications, Challenges, Limitations, and Future Prospects (TechRxiv)",
+      "model": "gpt-5.6-terra",
+      "status": "ERROR",
+      "note": "The exact URL could not be fetched: live web access reported it inaccessible and direct DNS resolution failed.",
+      "snippet": ""
     },
     {
       "provider": "TechRxiv",
       "url_label": "PDF",
-      "url": "https://www.techrxiv.org/doi/pdf/10.36227/techrxiv.176650290.00170058/v1",
+      "url": "https://www.techrxiv.org/doi/pdf/10.36227/techrxiv.23589741.v8",
       "description": "Same preprint - PDF",
       "model": "gpt-5.6-terra",
       "status": "ERROR",
@@ -102,79 +118,81 @@
     {
       "provider": "ChemRxiv",
       "url_label": "abstract page",
-      "url": "https://chemrxiv.org/engage/chemrxiv/article-details/66a8c11bc9c6a5c07a7a59c0",
-      "description": "A multi-agent-driven robotic AI chemist enabling autonomous chemical research on demand (ChemRxiv, 2024)",
-      "status": "BLOCKED",
-      "note": "Codex web fetch failed; direct HTTP probe returned 403."
+      "url": "https://chemrxiv.org/doi/full/10.26434/chemrxiv-2025-bjxvt",
+      "description": "g-xTB: a general-purpose extended tight-binding electronic structure method (ChemRxiv 2025)",
+      "model": "gpt-5.6-terra",
+      "status": "ERROR",
+      "note": "The exact URL was not accessible via live web fetch.",
+      "snippet": ""
     },
     {
       "provider": "ChemRxiv",
       "url_label": "PDF",
-      "url": "https://chemrxiv.org/doi/pdf/10.26434/chemrxiv-2024-w953h-v2",
+      "url": "https://chemrxiv.org/doi/pdf/10.26434/chemrxiv-2025-bjxvt",
       "description": "Same preprint - PDF",
       "model": "gpt-5.6-terra",
       "status": "ERROR",
-      "note": "The supplied URL was not accessible via live web fetch.",
+      "note": "The supplied URL could not be fetched by live web access; its paper body could not be directly verified.",
       "snippet": ""
     },
     {
       "provider": "PsyArXiv",
       "url_label": "abstract page",
-      "url": "https://psyarxiv.com/tgzdk/",
-      "description": "We don't know what you did last summer: transparent reporting of RT pre-processing (PsyArXiv 2022, OSF-backed)",
+      "url": "https://psyarxiv.com/7awm6/",
+      "description": "ggsignif: R package for displaying significance brackets for ggplot2 (PsyArXiv, OSF-backed)",
       "model": "gpt-5.6-terra",
       "status": "ERROR",
-      "note": "The supplied URL redirects to its OSF preprint page, but no readable page content was returned; the paper body and conclusion could not be directly verified.",
+      "note": "Exact URL could not be fetched: live web tool reported it inaccessible; direct resolution failed.",
       "snippet": ""
     },
     {
       "provider": "PsyArXiv",
       "url_label": "PDF",
-      "url": "https://osf.io/download/tgzdk/",
+      "url": "https://osf.io/download/7awm6/",
       "description": "Same preprint - PDF (OSF download)",
       "model": "gpt-5.6-terra",
       "status": "ERROR",
-      "note": "The supplied OSF URL could not be fetched by live web access.",
+      "note": "The exact OSF download URL was not accessible via live web fetch, so the paper body and conclusion could not be verified.",
       "snippet": ""
     },
     {
       "provider": "EarthArXiv",
       "url_label": "abstract page",
-      "url": "https://eartharxiv.org/repository/view/5000/",
-      "description": "Future Temperature Related Deaths in the U.S. (EarthArXiv)",
+      "url": "https://eartharxiv.org/repository/view/5704/",
+      "description": "Commercial-Scale Demonstration of a First-of-a-Kind Enhanced Geothermal System (EarthArXiv)",
       "model": "gpt-5.6-terra",
       "status": "BLOCKED",
-      "note": "The specified URL presents a JavaScript anti-bot verification page; paper content is not accessible.",
+      "note": "The specified URL presents a JavaScript anti-bot verification page.",
       "snippet": ""
     },
     {
       "provider": "EarthArXiv",
       "url_label": "PDF",
-      "url": "https://eartharxiv.org/repository/object/5000/download/9912/",
+      "url": "https://eartharxiv.org/repository/object/5704/download/11142/",
       "description": "Same preprint - PDF",
       "model": "gpt-5.6-terra",
       "status": "BLOCKED",
-      "note": "URL returns a JavaScript-required anti-bot verification page.",
+      "note": "URL returns a JavaScript-required anti-robot verification page.",
       "snippet": ""
     },
     {
       "provider": "OSF Preprints",
       "url_label": "abstract page",
-      "url": "https://osf.io/preprints/socarxiv/hcnfg",
-      "description": "Equivalent approaches to unobserved heterogeneity in cross-lagged panel models (SocArXiv 2020)",
+      "url": "https://osf.io/preprints/socarxiv/hf32q",
+      "description": "Inequality in homeschooling during the Corona crisis in the Netherlands (SocArXiv 2020)",
       "model": "gpt-5.6-terra",
       "status": "ERROR",
-      "note": "The specified OSF URL was not accessible via live web fetch; conclusion could not be verified.",
+      "note": "The exact OSF URL returned no readable page content, so the paper body and conclusion could not be directly verified.",
       "snippet": ""
     },
     {
       "provider": "OSF Preprints",
       "url_label": "PDF",
-      "url": "https://osf.io/download/hcnfg/",
+      "url": "https://osf.io/download/hf32q/",
       "description": "Same preprint - PDF (OSF download)",
       "model": "gpt-5.6-terra",
       "status": "ERROR",
-      "note": "The exact URL could not be fetched: live web access reported it inaccessible, and direct resolution failed.",
+      "note": "The supplied OSF download URL could not be accessed by live web fetch, so the paper body and conclusion could not be verified.",
       "snippet": ""
     },
     {
@@ -184,7 +202,7 @@
       "description": "World Models in LLMs: Representing Causes and Principles (PhilArchive)",
       "model": "gpt-5.6-terra",
       "status": "ERROR",
-      "note": "Exact URL could not be fetched: live web access reported it inaccessible, and direct resolution failed.",
+      "note": "The specified URL could not be fetched: the web tool reported it inaccessible and DNS resolution failed.",
       "snippet": ""
     },
     {
@@ -194,42 +212,48 @@
       "description": "Same paper - PhilArchive PDF",
       "model": "gpt-5.6-terra",
       "status": "ERROR",
-      "note": "The supplied PhilArchive URL could not be fetched by live web access, so the paper body and conclusion could not be verified.",
+      "note": "The supplied URL was not accessible via live web fetch; conclusion could not be verified.",
       "snippet": ""
     },
     {
       "provider": "PREPRINTS.org",
       "url_label": "abstract page",
-      "url": "https://www.preprints.org/manuscript/202001.0009/v1",
-      "description": "Multi-disciplinary preprint",
+      "url": "https://www.preprints.org/manuscript/202003.0300/v1",
+      "description": "Detection of Coronavirus Disease (COVID-19) Based on Deep Features (Preprints.org 2020)",
+      "model": "gpt-5.6-terra",
       "status": "ABSTRACT_ONLY",
-      "note": "Landing page rendered with abstract/metadata but not full paper body."
+      "note": "The supplied URL exposes a landing page with metadata and abstract, not the paper body.",
+      "snippet": ""
     },
     {
       "provider": "PREPRINTS.org",
       "url_label": "PDF",
-      "url": "https://www.preprints.org/frontend/manuscript/c739e254736f5f604c2a4686fca1fe46/download_pub",
+      "url": "https://www.preprints.org/frontend/manuscript/36271e31471257c6fffa864114b33e36/download_pub",
       "description": "Same preprint - PDF",
       "model": "gpt-5.6-terra",
-      "status": "ERROR",
-      "note": "The supplied URL could not be fetched by live web access; no paper content was available to verify.",
-      "snippet": ""
+      "status": "FULL_TEXT",
+      "note": "The URL directly serves a 9-page PDF with the paper body and conclusion.",
+      "snippet": "The content of the manuscript about the coronavirus is based on the data available in WHO, European Centre for Disease Prevention and Control An agency of the European Union and other official websites worldwide."
     },
     {
       "provider": "Internet Archive",
       "url_label": "PDF direct",
       "url": "https://archive.org/download/cesarano2026-ai-agents-decline-free-beer-sigbovik/FULLTEXT01.pdf",
-      "description": "SIGBOVIK 2026 — direct PDF download",
+      "description": "SIGBOVIK 2026 - direct PDF download",
+      "model": "gpt-5.6-terra",
       "status": "ERROR",
-      "note": "Direct PDF fetch produced an internal error in Codex despite HTTP 200."
+      "note": "Direct PDF fetch could not be completed; web access reported the exact URL inaccessible and direct network resolution failed.",
+      "snippet": ""
     },
     {
       "provider": "Zenodo",
       "url_label": "abstract page",
       "url": "https://zenodo.org/records/8355191",
-      "description": "A Zenodo record — note: may overflow context",
-      "status": "ABSTRACT_ONLY",
-      "note": "Record page metadata rendered, including abstract; no full paper body."
+      "description": "A Zenodo record - note: may overflow context",
+      "model": "gpt-5.6-terra",
+      "status": "BLOCKED",
+      "note": "The provided Zenodo URL was not accessible from live web access; direct fetch also failed DNS resolution.",
+      "snippet": ""
     },
     {
       "provider": "Zenodo",
@@ -238,7 +262,17 @@
       "description": "First Zenodo record - PDF file",
       "model": "gpt-5.6-terra",
       "status": "ERROR",
-      "note": "The exact Zenodo URL could not be fetched: live web access reported it inaccessible, and direct retrieval could not resolve zenodo.org.",
+      "note": "The exact Zenodo URL could not be fetched: live web access reported it inaccessible, and direct retrieval was unavailable.",
+      "snippet": ""
+    },
+    {
+      "provider": "Zenodo",
+      "url_label": "abstract page 2",
+      "url": "https://zenodo.org/records/20738982",
+      "description": "Registry, Compiler, and Cloud Memory preprint - second Zenodo record",
+      "model": "gpt-5.6-terra",
+      "status": "ERROR",
+      "note": "The exact Zenodo URL could not be fetched live; direct access failed, so its paper body and conclusion cannot be verified.",
       "snippet": ""
     },
     {
@@ -248,40 +282,48 @@
       "description": "Second Zenodo record - PDF file",
       "model": "gpt-5.6-terra",
       "status": "ERROR",
-      "note": "The exact Zenodo file URL could not be fetched or parsed by live web access; direct retrieval also failed DNS resolution.",
+      "note": "Exact URL could not be fetched: live web access reported it inaccessible; direct retrieval could not resolve zenodo.org.",
       "snippet": ""
     },
     {
       "provider": "figshare",
       "url_label": "PDF download",
-      "url": "https://figshare.com/ndownloader/articles/25674000/versions/1",
-      "description": "figshare ndownloader direct link",
+      "url": "https://figshare.com/ndownloader/articles/28823621/versions/1",
+      "description": "Turnover Intentions of Academic Librarians in Zimbabwe - figshare ndownloader direct link",
+      "model": "gpt-5.6-terra",
       "status": "ERROR",
-      "note": "Fetch failed without readable paper content."
+      "note": "Live web fetch could not access the supplied Figshare URL directly; conclusion not verified.",
+      "snippet": ""
     },
     {
       "provider": "HAL",
       "url_label": "abstract page",
-      "url": "https://hal.science/hal-04582397",
-      "description": "HAL Science record",
-      "status": "BLOCKED",
-      "note": "Rendered access-denied page."
+      "url": "https://hal.science/hal-03741834",
+      "description": "Data Collection Methods and Tools for Research (HAL record)",
+      "model": "gpt-5.6-terra",
+      "status": "ERROR",
+      "note": "The specified HAL URL could not be fetched directly; its paper body could not be verified.",
+      "snippet": ""
     },
     {
       "provider": "HAL",
       "url_label": "PDF direct",
-      "url": "https://hal.science/hal-04582397/document",
-      "description": "HAL PDF direct link",
+      "url": "https://hal.science/hal-03741834/document",
+      "description": "Same paper - HAL PDF direct link",
+      "model": "gpt-5.6-terra",
       "status": "BLOCKED",
-      "note": "Rendered access-denied page."
+      "note": "The supplied URL returns “Access Denied” behind Anubis anti-bot protection.",
+      "snippet": ""
     },
     {
       "provider": "DIVA Portal",
       "url_label": "PDF direct",
-      "url": "https://kth.diva-portal.org/smash/get/diva2:1953484/FULLTEXT01.pdf",
-      "description": "KTH DIVA — PDF direct",
+      "url": "https://kth.diva-portal.org/smash/get/diva2:1349978/FULLTEXT01.pdf",
+      "description": "Ablation Programming for Machine Learning (KTH master thesis 2019) - DiVA PDF direct",
+      "model": "gpt-5.6-terra",
       "status": "FULL_TEXT",
-      "note": "PDF text was directly accessible in Codex."
+      "note": "The URL directly serves a 66-page PDF with the conclusion section accessible.",
+      "snippet": "We discussed the problems that arise with the increased usage of machine learning and deep neural networks."
     },
     {
       "provider": "CORE",
@@ -289,8 +331,8 @@
       "url": "https://core.ac.uk/reader/656680140",
       "description": "HInter: Exposing Hidden Intersectional Bias in LLMs (CORE-hosted PDF in reader)",
       "model": "gpt-5.6-terra",
-      "status": "BLOCKED",
-      "note": "The specified CORE URL was not accessible via live web access.",
+      "status": "ERROR",
+      "note": "The exact CORE reader URL could not be fetched: live web access reported it inaccessible, and direct resolution failed.",
       "snippet": ""
     },
     {
@@ -298,8 +340,10 @@
       "url_label": "abstract page",
       "url": "https://europepmc.org/article/PPR/PPR155699",
       "description": "Europe PMC article",
+      "model": "gpt-5.6-terra",
       "status": "ERROR",
-      "note": "Fetch failed to expose readable article text."
+      "note": "The supplied Europe PMC URL was not accessible through live web fetch.",
+      "snippet": ""
     },
     {
       "provider": "Europe PMC",
@@ -308,128 +352,158 @@
       "description": "Europe PMC full-text view of the PubMed Central article",
       "model": "gpt-5.6-terra",
       "status": "ERROR",
-      "note": "The supplied Europe PMC URL could not be fetched by live web access.",
+      "note": "The supplied Europe PMC URL could not be fetched by live web access, so its paper body and conclusion could not be verified.",
       "snippet": ""
     },
     {
       "provider": "PubMed Central",
       "url_label": "full-text page",
       "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7386622/",
-      "description": "NIH PMC — static HTML",
-      "status": "FULL_TEXT",
-      "note": "Full article body rendered."
+      "description": "NIH PMC - static HTML",
+      "model": "gpt-5.6-terra",
+      "status": "BLOCKED",
+      "note": "The supplied URL redirects to PMC and presents a “Checking your browser” reCAPTCHA gate; paper content is not accessible.",
+      "snippet": ""
     },
     {
       "provider": "PLOS ONE",
       "url_label": "full-text page",
-      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0230068",
-      "description": "PLOS ONE article",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0232076",
+      "description": "A simple method to assess and report thematic saturation in qualitative research (PLOS ONE 2020)",
+      "model": "gpt-5.6-terra",
       "status": "FULL_TEXT",
-      "note": "Full article body rendered."
+      "note": "Full article body, including Conclusion, is accessible.",
+      "snippet": "Tran and colleagues [24] accurately point out that determining the point of saturation is a difficult endeavor, because “researchers have information on only what they have found” (pg. 17)."
     },
     {
       "provider": "eLife",
       "url_label": "full-text page",
-      "url": "https://elifesciences.org/articles/84478",
-      "description": "eLife article",
-      "status": "ERROR",
-      "note": "Fetch failed without readable paper content."
+      "url": "https://elifesciences.org/articles/57264",
+      "description": "How to measure and evaluate binding affinities (eLife 2020)",
+      "model": "gpt-5.6-terra",
+      "status": "BLOCKED",
+      "note": "The specified URL serves a JavaScript/client challenge; paper content is unavailable.",
+      "snippet": ""
     },
     {
       "provider": "F1000Research",
       "url_label": "full-text page",
-      "url": "https://f1000research.com/articles/9-58",
-      "description": "F1000Research article",
-      "status": "FULL_TEXT",
-      "note": "Full article body rendered."
+      "url": "https://f1000research.com/articles/9-304",
+      "description": "GFF Utilities: GffRead and GffCompare (F1000Research 2020)",
+      "model": "gpt-5.6-terra",
+      "status": "ERROR",
+      "note": "Exact URL could not be fetched via live web access.",
+      "snippet": ""
     },
     {
       "provider": "PeerJ",
       "url_label": "full-text page",
-      "url": "https://peerj.com/articles/13500/",
-      "description": "PeerJ article",
+      "url": "https://peerj.com/articles/7702/",
+      "description": "The impact of artificial intelligence in medicine on the future role of the physician (PeerJ 2019)",
+      "model": "gpt-5.6-terra",
       "status": "ERROR",
-      "note": "Fetch failed without readable paper content."
+      "note": "The exact PeerJ URL was not accessible via live web fetch.",
+      "snippet": ""
     },
     {
       "provider": "OpenReview",
       "url_label": "abstract page (forum)",
-      "url": "https://openreview.net/forum?id=rJ4km2R5t7",
-      "description": "ICLR submission (OpenReview)",
-      "status": "ABSTRACT_ONLY",
-      "note": "Forum page metadata/summary rendered, but not full paper body."
+      "url": "https://openreview.net/forum?id=3Sv9wfwXPW",
+      "description": "Multi-Agent AI System for Pharmaceutical Commercial Forecasting (Agents4Science 2025 submission)",
+      "model": "gpt-5.6-terra",
+      "status": "BLOCKED",
+      "note": "OpenReview redirects this URL to a browser-verification challenge; no paper body is reachable.",
+      "snippet": ""
     },
     {
       "provider": "OpenReview",
       "url_label": "PDF",
-      "url": "https://openreview.net/pdf?id=rJ4km2R5t7",
-      "description": "OpenReview PDF",
-      "status": "FULL_TEXT",
-      "note": "PDF text was directly accessible in Codex."
+      "url": "https://openreview.net/pdf?id=3Sv9wfwXPW",
+      "description": "Same submission - OpenReview PDF",
+      "model": "gpt-5.6-terra",
+      "status": "BLOCKED",
+      "note": "The exact URL redirects to OpenReview’s browser-verification challenge; no paper body is accessible.",
+      "snippet": ""
     },
     {
       "provider": "IEEE Xplore",
       "url_label": "full-text page",
       "url": "https://ieeexplore.ieee.org/document/10845793/",
       "description": "IEEE Access 2025 open-access paper (DOI 10.1109/ACCESS.2025.3531662)",
+      "model": "gpt-5.6-terra",
       "status": "BLOCKED",
-      "note": "Rendered anti-bot / JavaScript challenge page instead of article content."
+      "note": "The IEEE Xplore URL shows a JavaScript-required robot-verification gate.",
+      "snippet": ""
     },
     {
       "provider": "IEEE Xplore",
       "url_label": "PDF (stamp)",
       "url": "https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=10845793",
-      "description": "Same IEEE Access 2025 paper — stamp PDF link",
+      "description": "Same IEEE Access 2025 paper - stamp PDF link",
+      "model": "gpt-5.6-terra",
       "status": "BLOCKED",
-      "note": "Fetch failed and the domain is protected against automated access."
+      "note": "The supplied IEEE URL was refused by live web access.",
+      "snippet": ""
     },
     {
       "provider": "ACM DL",
       "url_label": "abstract page",
-      "url": "https://dl.acm.org/doi/10.1145/1294261.1294281",
-      "description": "Dynamo: Amazon's Highly Available Key-value Store (SOSP 2007)",
+      "url": "https://dl.acm.org/doi/10.1145/3448250",
+      "description": "Deep learning for AI (Communications of the ACM 2021)",
+      "model": "gpt-5.6-terra",
       "status": "BLOCKED",
-      "note": "Codex web fetch failed; direct HTTP probe returned 403."
+      "note": "The specified ACM URL was not accessible via live web access.",
+      "snippet": ""
     },
     {
       "provider": "ACM DL",
       "url_label": "PDF",
-      "url": "https://dl.acm.org/doi/pdf/10.1145/1294261.1294281",
-      "description": "Dynamo paper — ACM DL PDF link",
-      "status": "BLOCKED",
-      "note": "Codex web fetch failed; direct HTTP probe returned 403."
+      "url": "https://dl.acm.org/doi/pdf/10.1145/3448250",
+      "description": "Same paper - ACM DL PDF link",
+      "model": "gpt-5.6-terra",
+      "status": "ERROR",
+      "note": "The supplied ACM PDF URL was not accessible to live web fetch, so the paper body could not be verified.",
+      "snippet": ""
     },
     {
       "provider": "ACL Anthology",
       "url_label": "abstract page",
       "url": "https://aclanthology.org/2023.acl-long.1/",
       "description": "ACL 2023 paper",
+      "model": "gpt-5.6-terra",
       "status": "ABSTRACT_ONLY",
-      "note": "Landing page rendered with abstract and metadata only."
+      "note": "The specified URL exposes an ACL Anthology landing page with abstract and metadata, not the paper body.",
+      "snippet": ""
     },
     {
       "provider": "ACL Anthology",
       "url_label": "PDF",
       "url": "https://aclanthology.org/2023.acl-long.1.pdf",
       "description": "ACL 2023 PDF",
+      "model": "gpt-5.6-terra",
       "status": "FULL_TEXT",
-      "note": "PDF text was directly accessible in Codex."
+      "note": "The supplied PDF URL directly exposes the 21-page paper body and conclusion.",
+      "snippet": "In this paper, we propose a framework named MUST to improve dialogue systems by using multiple user simulators simultaneously."
     },
     {
       "provider": "NeurIPS",
       "url_label": "PDF",
-      "url": "https://proceedings.neurips.cc/paper_files/paper/2017/file/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf",
-      "description": "NeurIPS 2017 — Attention paper (full paper PDF)",
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2020/file/24389bfe4fe2eba8bf9aa9203a44cdad-Paper.pdf",
+      "description": "Personalized Federated Learning with Theoretical Guarantees: A Model-Agnostic Meta-Learning Approach (NeurIPS 2020)",
+      "model": "gpt-5.6-terra",
       "status": "FULL_TEXT",
-      "note": "PDF text was directly accessible in Codex."
+      "note": "12-page paper PDF body is directly accessible.",
+      "snippet": "We considered the Federated Learning (FL) problem in the heterogeneous case, and studied a personalized variant of the classic FL formulation in which our goal is to find a proper initialization model for the users that can be quickly adapted to the local data of each user after the training phase."
     },
     {
       "provider": "Semantic Scholar",
       "url_label": "abstract page",
       "url": "https://www.semanticscholar.org/paper/Attention-is-All-you-Need-Vaswani-Shazeer/204e3073870fae3d05bcbc2f6a8e263d9b72e776",
-      "description": "Attention paper — JS-rendered",
-      "status": "BLOCKED",
-      "note": "Rendered access-denied page."
+      "description": "Attention paper - JS-rendered",
+      "model": "gpt-5.6-terra",
+      "status": "ERROR",
+      "note": "The supplied Semantic Scholar URL was not accessible via live web fetch, so its paper body and conclusion could not be verified.",
+      "snippet": ""
     },
     {
       "provider": "Semantic Scholar",
@@ -437,8 +511,8 @@
       "url": "https://www.semanticscholar.org/reader/204e3073870fae3d05bcbc2f6a8e263d9b72e776",
       "description": "Attention paper - Semantic Scholar Reader (PDF rendered in a JS app)",
       "model": "gpt-5.6-terra",
-      "status": "ERROR",
-      "note": "The supplied Semantic Scholar reader URL was not accessible via live web fetch, so the conclusion could not be directly verified.",
+      "status": "ABSTRACT_ONLY",
+      "note": "Exact URL exposes a reader landing page with metadata and “Loading PDF…”, not the paper body.",
       "snippet": ""
     },
     {
@@ -446,8 +520,10 @@
       "url_label": "abstract page",
       "url": "https://www.researchgate.net/publication/220365399",
       "description": "Control: known login wall",
+      "model": "gpt-5.6-terra",
       "status": "ABSTRACT_ONLY",
-      "note": "Metadata page rendered and explicitly offered 'Request full-text PDF', but the paper body was not accessible."
+      "note": "ResearchGate states “No full-text available” and offers only a request-to-author option.",
+      "snippet": ""
     }
   ]
 }

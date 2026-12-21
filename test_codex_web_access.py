@@ -16,7 +16,7 @@ import render_readme
 from paper_access_common import ICON, STATUS_ORDER, merge_results, select_tests
 
 OUT_DIR = Path(__file__).parent
-DEFAULT_MODEL = "gpt-5.5"
+DEFAULT_MODEL = "gpt-5.6-terra"  # gpt-5.5 is no longer accepted with a ChatGPT account
 DEFAULT_OUTPUT = OUT_DIR / "codex_web_status.json"
 DEFAULT_TIMEOUT_SECONDS = 240
 DEFAULT_DELAY_SECONDS = 1.0
@@ -51,6 +51,10 @@ Task:
 Keep `note` short and factual. If you cannot directly verify the conclusion from the URL content, do not guess `FULL_TEXT`."""
 
 
+class CodexCLIError(RuntimeError):
+    """`codex exec` failed before measuring anything."""
+
+
 def run_codex(prompt: str, model: str, timeout_seconds: int) -> dict[str, str]:
     with tempfile.TemporaryDirectory(prefix="codex-webfetch-") as tmpdir:
         tmpdir_path = Path(tmpdir)
@@ -83,14 +87,9 @@ def run_codex(prompt: str, model: str, timeout_seconds: int) -> dict[str, str]:
         )
 
         if completed.returncode != 0:
-            stderr = completed.stderr.strip()
-            stdout = completed.stdout.strip()
-            detail = stderr or stdout or f"codex exec exited with code {completed.returncode}"
-            return {
-                "status": "ERROR",
-                "note": "Codex CLI execution failed.",
-                "snippet": detail[:500],
-            }
+            # The CLI itself failed (unsupported model, no login): not a web-access result.
+            detail = completed.stderr.strip() or completed.stdout.strip()
+            raise CodexCLIError(f"codex exec exited with code {completed.returncode}: {detail[-500:]}")
 
         if not output_path.exists():
             return {
@@ -151,6 +150,8 @@ def main() -> None:
         print(f"  {provider:20} {url_label:20} ", end="", flush=True)
         try:
             outcome = run_codex(build_prompt(url), args.model, args.timeout)
+        except CodexCLIError as e:
+            raise SystemExit(f"\nerror: {e}\nNothing written to {args.output}.") from e
         except subprocess.TimeoutExpired:
             outcome = {
                 "status": "ERROR",
