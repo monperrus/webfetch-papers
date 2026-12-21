@@ -52,3 +52,25 @@ def test_skill_column_is_the_worse_agent_and_another_copy_is_an_error() -> None:
     assert render_readme.skill_status(row(("FULL_TEXT", "VERIFIED"), ("ABSTRACT_ONLY", ""))) == "ABSTRACT_ONLY"
     assert render_readme.skill_status(row(("FULL_TEXT", "VERIFIED"), ("FULL_TEXT", "OTHER_COPY"))) == "ERROR"
     assert render_readme.skill_status({"claude": {"status": "FULL_TEXT", "check": "VERIFIED"}}) is None
+
+
+def test_abstract_page_without_full_reference_falls_back_to_the_same_papers_full_text(tmp_path: Path) -> None:
+    """OpenReview's forum page gives 33 words in strict mode; its PDF, the same paper, is the reference."""
+    def stub(url: str, base: Path) -> Path | None:
+        return tmp_path / "pdf.txt" if "pdf?id=" in url else None
+    ast.fetch_text, real = stub, ast.fetch_text
+    try:
+        ref = ast.reference("OpenReview", "abstract page (forum)", "https://openreview.net/forum?id=3Sv9wfwXPW",
+                            tmp_path)
+    finally:
+        ast.fetch_text = real
+    assert ref == tmp_path / "pdf.txt"
+
+
+def test_soft_hyphen_at_line_end_joins_the_word(tmp_path: Path) -> None:
+    """ACM's PDF text: 'sys\u00ad\\ntems can often be dramatically im\u00ad\\nproved by simply scaling them up.'"""
+    ref = tmp_path / "ref.txt"
+    ref.write_text("The performance of deep learning sys\u00ad\ntems can often be dramatically im\u00ad\n"
+                   "proved by simply scaling them up.")
+    snippet = "The performance of deep learning systems can often be dramatically improved by simply scaling them up."
+    assert ast.verify("FULL_TEXT", snippet, URL, URL, ref, tmp_path) == "VERIFIED"
