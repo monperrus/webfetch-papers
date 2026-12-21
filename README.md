@@ -7,7 +7,7 @@ Open access is not the same as agent-readable.
 - Of the 34 full-text URLs, both **Claude** and **Codex** read 7: `arXiv` HTML, `ar5iv`, and the `PREPRINTS.org`, `DIVA Portal`, `PLOS ONE`, `ACL Anthology` and `NeurIPS` texts. Neither reads 18.
 - **Claude** alone reads 8 more: `bioRxiv` HTML and PDF, `medRxiv`, `EarthArXiv` and `Internet Archive` PDFs, `PubMed Central`, `F1000Research`, `PeerJ`. **Codex** alone reads the `arXiv` PDF, which overflows Claude's context.
 - Every platform has a full-text URL (PDF and/or HTML) in the matrix, except ResearchGate (see `tests/test_matrix.py`). For Claude, a readable abstract page often hides an unreadable PDF: on SSRN, PhilArchive, PsyArXiv, OSF and Zenodo it gets the abstract page but not the PDF.
-- The Wayback Machine is no workaround: it archives the paper body for 10 of the 24 full-text URLs Claude fails on, but neither Claude nor Codex can fetch `web.archive.org`.
+- The Wayback Machine is no workaround: it archives the paper body for 6 of the 19 full-text URLs Claude fails on, but neither Claude nor Codex can fetch `web.archive.org`.
 - The main failure modes are not copyright or paywalls. They are bot protection, JavaScript-heavy delivery, and fetch/runtime incompatibilities.
 
 - **With the [read-scientific-papers skill](#skill-for-coding-agents), both agents read 22 of the 34 full-text URLs from the provider itself**, 7 of them among the 18 that neither reads alone (ChemRxiv, OSF, both Zenodo, HAL, Europe PMC and OpenReview PDFs). SSRN, TechRxiv, PsyArXiv, PhilArchive, figshare, CORE, eLife, IEEE Xplore, the ACM DL PDF and the Semantic Scholar reader stay out of reach, and medRxiv, which Claude reads without the skill but not with it.
@@ -209,30 +209,31 @@ each, and on the 5 full-text URLs added later once
 ### Can the Wayback Machine serve the full text instead?
 
 No, not to these agents. We looked up the 34 full-text URLs in the
-Wayback Machine (`web.archive.org`) on 2026-12-17, submitted the
+Wayback Machine (`web.archive.org`) on 2026-12-21, submitted the
 uncaptured ones to Save Page Now, checked the archived bytes, and gave
 Claude and Codex the replay URL `https://web.archive.org/web/<ts>/<url>`
 (script: [`wayback_test.py`](wayback_test.py); data:
 [`wayback_status.json`](wayback_status.json)):
 
-- **Neither agent reads web.archive.org.** 0 of 23 archived URLs, with
-  arXiv, ACL and NeurIPS PDFs as controls that both read on the original
-  host. Claude's API `web_fetch` refuses the host (`url_not_allowed`), and
-  so does Claude Code's WebFetch (`Claude Code is unable to fetch from
-  web.archive.org`). Codex answers `ERROR` ("not accessible via live web
-  fetch") on every one. `archive.org/download/...` is not affected: Claude
-  reads the Internet Archive PDF.
-- **The archive often holds what the agents miss.** It has the paper body
-  (PDF, HTML, or figshare's zip) for 10 of the 24 full-text URLs that fail
-  for Claude, and for 7 of the 21 that fail for both agents: bioRxiv HTML
-  and PDF, medRxiv HTML, both Zenodo PDFs, figshare, PeerJ.
-- **Save Page Now does not get past the hosts that block agents.** Of 13
-  submissions, 3 produced a capture (the PREPRINTS.org and second Zenodo
-  PDFs, eLife, whose capture is a 300-character stub). SSRN, TechRxiv,
-  ChemRxiv, PsyArXiv, OSF, PhilArchive, HAL, CORE, Europe PMC and ACM DL
-  stay uncaptured (Save Page Now answers 520/523 or captures nothing).
-- **Archived stubs.** The IEEE Xplore page and stamp PDF and the Semantic
-  Scholar reader are archived as JavaScript shells without the paper text.
+- **Neither agent reads web.archive.org.** 0 of 24 archived URLs, among
+  them the 7 that both read on the original host (arXiv HTML, ar5iv,
+  PREPRINTS.org, DIVA, PLOS ONE, ACL and NeurIPS). Claude's API `web_fetch`
+  refuses the host (`BLOCKED` on every one), and so does Claude Code's
+  WebFetch (`Claude Code is unable to fetch from web.archive.org`). Codex
+  answers `ERROR` ("could not fetch the exact archived URL") on every one.
+  `archive.org/download/...` is not affected: Claude reads the Internet
+  Archive PDF.
+- **The archive sometimes holds what the agents miss.** It has the paper
+  body (PDF or HTML) for 6 of the 19 full-text URLs that fail for Claude,
+  and for 5 of the 18 that fail for both agents: both Zenodo PDFs, eLife,
+  the OpenReview PDF and the ACM DL PDF.
+- **Save Page Now does not get past the hosts that block agents.** None of
+  the 9 submissions produced a capture: SSRN, TechRxiv, ChemRxiv,
+  PsyArXiv, OSF, PhilArchive, figshare, CORE and Europe PMC stay
+  uncaptured (Save Page Now answers 520/523, or 200 and captures nothing).
+- **Archived stubs.** The HAL PDF (Anubis's page), the IEEE Xplore page and
+  stamp PDF and the Semantic Scholar reader are archived without the paper
+  text.
 
 A user with a browser or a script can use the archive (fetch
 `https://web.archive.org/web/<ts>id_/<url>` for the original bytes); an
