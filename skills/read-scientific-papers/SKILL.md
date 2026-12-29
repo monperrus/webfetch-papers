@@ -1,6 +1,8 @@
 ---
 name: read-scientific-papers
 description: Search for scientific papers, read their abstracts, get their full text past fetch failures and bot protection, read them section by section, and report the papers that could not be read. Use for literature search, related work, systematic reviews, and before summarizing, citing, quoting or judging any paper; and whenever a fetch of arXiv, bioRxiv, medRxiv, PubMed Central, Zenodo, OSF, SSRN, PhilArchive, ChemRxiv, HAL, ACM DL, IEEE Xplore or another scholarly host returns an error, a challenge page or only the abstract.
+metadata:
+  requires: uv, python3
 ---
 
 # Read scientific papers
